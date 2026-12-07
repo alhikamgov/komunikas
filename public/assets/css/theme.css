@@ -394,3 +394,26 @@ body {
   border-bottom-color: var(--primary);
   background: transparent;
 }
+
+/* =====================================================
+   MODUL 2 B — Form polish
+   ===================================================== */
+.form-control:disabled,
+.form-select:disabled {
+  background: #f5f7f6;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.table-sm th {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.table-sm td {
+  font-size: 13.5px;
+}
+
+/* Tombol grup rata rapi */
+.d-flex.gap-2 > .btn {
+  border-radius: 8px;
+}

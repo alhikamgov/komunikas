@@ -66,7 +66,8 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
-                                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/anggota/detail/' . $a['id']) ?>"
+                                <!-- ⬇️ Detail pakai id_anggota (string) -->
+                                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/anggota/detail/' . $a['id_anggota']) ?>"
                                    class="btn btn-sm btn-outline-secondary" title="Detail">
                                     <i class="bi bi-eye"></i>
                                 </a>

@@ -23,12 +23,15 @@ class Anggota extends BaseController
         ]);
     }
 
-    public function detail(int $id)
+    // ⬇️ Detail pakai KODE anggota
+    public function detail(string $idAnggota)
     {
-        $anggota = (new AnggotaModel())->find($id);
-        if (!$anggota) return redirect()->to('/ketua/anggota')->with('error', 'Anggota tidak ditemukan.');
+        $anggota = (new AnggotaModel())->findByKode($idAnggota);
+        if (!$anggota) {
+            return redirect()->to('/ketua/anggota')->with('error', 'Anggota tidak ditemukan.');
+        }
 
-        $tagihan = (new TagihanModel())->getByAnggota($id);
+        $tagihan = (new TagihanModel())->getByAnggota((int) $anggota['id']);
         $totalTagihan = 0; $totalBayar = 0;
         foreach ($tagihan as $t) { $totalTagihan += $t['nominal']; $totalBayar += $t['nominal_terbayar']; }
 
