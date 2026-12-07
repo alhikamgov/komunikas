@@ -91,4 +91,79 @@ class TagihanModel extends Model
                     ->join('anggota', 'anggota.id = tagihan.id_anggota')
                     ->find($id);
     }
+
+    public function tambahTerbayar(int $idTagihan, float $nominal): void
+    {
+        $nominal = round($nominal, 2);
+
+        $this->db->table('tagihan')
+            ->where('id', $idTagihan)
+            ->set('nominal_terbayar', 'nominal_terbayar + ' . (float) $nominal, false)
+            ->update();
+
+        $t = $this->find($idTagihan);
+        if (!$t) return;
+
+        if ((float) $t['nominal_terbayar'] >= (float) $t['nominal']) {
+            $status = 'paid';
+        } elseif ((float) $t['nominal_terbayar'] > 0) {
+            $status = 'partial';
+        } else {
+            $status = strtotime($t['jatuh_tempo']) < strtotime(date('Y-m-d'))
+                ? 'overdue' : 'unpaid';
+        }
+
+        $this->update($idTagihan, ['status' => $status]);
+    }
+
+    // ============== CHART (MODUL 5) ==============
+
+    /**
+     * Pemasukan N bulan terakhir: total tagihan & total terbayar per bulan.
+     */
+    public function pemasukanBulanan(int $nBulan = 6): array
+    {
+        $start = date('Y-m-01', strtotime('-' . ($nBulan - 1) . ' months'));
+
+        $rows = $this->select("DATE_FORMAT(created_at, '%Y-%m') as bulan,
+                               SUM(nominal_terbayar) as terbayar,
+                               SUM(nominal) as total")
+                     ->where('created_at >=', $start)
+                     ->groupBy('bulan')
+                     ->orderBy('bulan', 'ASC')
+                     ->findAll();
+
+        $byBulan = [];
+        foreach ($rows as $r) {
+            $byBulan[$r['bulan']] = $r;
+        }
+
+        $labels = []; $terbayar = []; $total = [];
+        for ($i = 0; $i < $nBulan; $i++) {
+            $key = date('Y-m', strtotime('-' . ($nBulan - 1 - $i) . ' months'));
+            $labels[]   = date('M Y', strtotime($key . '-01'));
+            $terbayar[] = (float) ($byBulan[$key]['terbayar'] ?? 0);
+            $total[]    = (float) ($byBulan[$key]['total']    ?? 0);
+        }
+
+        return ['labels' => $labels, 'terbayar' => $terbayar, 'total' => $total];
+    }
+
+    /**
+     * Distribusi status tagihan untuk doughnut chart.
+     */
+    public function distribusiStatus(): array
+    {
+        $rows = $this->select('status, COUNT(*) as jumlah')
+                     ->groupBy('status')
+                     ->findAll();
+
+        $result = ['unpaid' => 0, 'partial' => 0, 'paid' => 0, 'overdue' => 0];
+        foreach ($rows as $r) {
+            if (isset($result[$r['status']])) {
+                $result[$r['status']] = (int) $r['jumlah'];
+            }
+        }
+        return $result;
+    }
 }

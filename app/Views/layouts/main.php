@@ -37,16 +37,17 @@ $isKetua     = (bool) session()->get('ketua_id');
                 <li><a href="<?= base_url('bendahara/dashboard') ?>" class="<?= $current === 'bendahara/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                 <li><a href="<?= base_url('bendahara/anggota') ?>" class="<?= str_starts_with($current, 'bendahara/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Anggota</a></li>
                 <li><a href="<?= base_url('bendahara/tagihan') ?>" class="<?= str_starts_with($current, 'bendahara/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan</a></li>
-                <li><a href="#" title="Modul 3" style="opacity:.5"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
-                <li><a href="#" title="Modul 5" style="opacity:.5"><i class="bi bi-bar-chart"></i> Laporan</a></li>
-                <li><a href="#" title="Modul 5" style="opacity:.5"><i class="bi bi-clock-history"></i> Log Aktivitas</a></li>
-                <li><a href="#" title="Modul 5" style="opacity:.5"><i class="bi bi-gear"></i> Pengaturan</a></li>
+                <li><a href="#" title="Modul 3 (ditunda)" style="opacity:.5"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
+                <li><a href="#" title="Bagian B Modul 5 (segera)" style="opacity:.5"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                <li><a href="<?= base_url('bendahara/log') ?>" class="<?= str_starts_with($current, 'bendahara/log') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Log Aktivitas</a></li>
+                <li><a href="#" title="Belum dirancang" style="opacity:.5"><i class="bi bi-gear"></i> Pengaturan</a></li>
             <?php elseif ($isKetua): ?>
                 <li><a href="<?= base_url('ketua/dashboard') ?>" class="<?= $current === 'ketua/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                 <li><a href="<?= base_url('ketua/anggota') ?>" class="<?= str_starts_with($current, 'ketua/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Anggota</a></li>
                 <li><a href="<?= base_url('ketua/tagihan') ?>" class="<?= str_starts_with($current, 'ketua/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan</a></li>
-                <li><a href="#" title="Modul 3" style="opacity:.5"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
-                <li><a href="#" title="Modul 5" style="opacity:.5"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                <li><a href="#" title="Modul 3 (ditunda)" style="opacity:.5"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
+                <li><a href="#" title="Bagian B Modul 5 (segera)" style="opacity:.5"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                <li><a href="<?= base_url('ketua/log') ?>" class="<?= str_starts_with($current, 'ketua/log') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Log Aktivitas</a></li>
             <?php else: ?>
                 <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= $current === 'anggota/dashboard' ? 'active' : '' ?>"><i class="bi bi-house"></i> Beranda</a></li>
                 <li><a href="<?= base_url('anggota/tagihan') ?>" class="<?= str_starts_with($current, 'anggota/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan Saya</a></li>
