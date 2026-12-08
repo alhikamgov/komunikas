@@ -1,6 +1,6 @@
 <?= $this->extend('layouts/main') ?>
-<?= $this->section('content') ?>
 
+<?= $this->section('content') ?>
 <div class="row g-3 mb-4">
     <div class="col-md-4 col-6">
         <div class="stat-card">
@@ -25,8 +25,7 @@
     </div>
 </div>
 
-<!-- TUNGGAKAN -->
-<div class="card mb-4">
+<div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>Tagihan Belum Lunas</span>
         <a href="<?= base_url('anggota/tagihan') ?>" class="btn btn-sm btn-outline-secondary">Lihat Semua</a>
@@ -64,63 +63,6 @@
                     <?php endforeach; ?>
                 </tbody>
             </table>
-        <?php endif; ?>
-    </div>
-</div>
-
-<!-- TRANSPARANSI KAS -->
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-safe"></i> Transparansi Kas Organisasi</span>
-        <a href="<?= base_url('anggota/kas-besar') ?>" class="btn btn-sm btn-outline-secondary">Lihat Semua</a>
-    </div>
-    <div class="card-body">
-        <div class="row g-3 mb-3">
-            <div class="col-md-4 col-6">
-                <div style="padding:14px;background:#e4f5eb;border-radius:12px;">
-                    <div style="font-size:11.5px;color:#5B8A72;margin-bottom:4px;">Saldo Total</div>
-                    <div style="font-size:16px;font-weight:600;color:<?= $kasSaldo >= 0 ? '#2a6f49' : '#a33b36' ?>;">
-                        <?= rupiah($kasSaldo) ?>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 col-6">
-                <div style="padding:14px;background:#f0f7f4;border-radius:12px;">
-                    <div style="font-size:11.5px;color:#5B8A72;margin-bottom:4px;">Masuk Bulan Ini</div>
-                    <div style="font-size:16px;font-weight:600;color:#4CAF7D;">
-                        <?= rupiah($kasRing['masuk']) ?>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 col-12">
-                <div style="padding:14px;background:#fdecea;border-radius:12px;">
-                    <div style="font-size:11.5px;color:#a33b36;margin-bottom:4px;">Keluar Bulan Ini</div>
-                    <div style="font-size:16px;font-weight:600;color:#E5766E;">
-                        <?= rupiah($kasRing['keluar']) ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <?php if (!empty($kasRecent)): ?>
-            <div style="border-top:1px solid var(--border);padding-top:12px;">
-                <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">5 Transaksi Terakhir:</div>
-                <?php foreach ($kasRecent as $k): ?>
-                    <div class="d-flex justify-content-between align-items-center py-2"
-                         style="border-bottom:1px dashed var(--border);">
-                        <div>
-                            <div style="font-size:13px;font-weight:500;"><?= esc($k['kategori']) ?></div>
-                            <div style="font-size:11.5px;color:var(--muted);">
-                                <?= date('d M Y', strtotime($k['tanggal'])) ?>
-                                <?= $k['keterangan'] ? ' · ' . esc($k['keterangan']) : '' ?>
-                            </div>
-                        </div>
-                        <div style="font-size:13.5px;font-weight:600;color:<?= $k['tipe'] === 'masuk' ? '#4CAF7D' : '#E5766E' ?>;">
-                            <?= ($k['tipe'] === 'masuk' ? '+' : '−') . ' ' . rupiah($k['nominal']) ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
         <?php endif; ?>
     </div>
 </div>
