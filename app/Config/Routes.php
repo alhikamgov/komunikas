@@ -26,6 +26,7 @@ $routes->get('/anggota/logout', 'AuthAnggota::logout');
 $routes->group('bendahara', ['filter' => 'authBendahara'], function($routes) {
     $routes->get('dashboard', 'Dashboard::bendahara');
 
+    // Anggota
     $routes->get('anggota',                   'Bendahara\Anggota::index');
     $routes->get('anggota/create',            'Bendahara\Anggota::create');
     $routes->post('anggota/store',            'Bendahara\Anggota::store');
@@ -36,6 +37,7 @@ $routes->group('bendahara', ['filter' => 'authBendahara'], function($routes) {
     $routes->get('anggota/import',            'Bendahara\Anggota::importForm');
     $routes->post('anggota/import',           'Bendahara\Anggota::import');
 
+    // Tagihan
     $routes->get('tagihan',                   'Bendahara\Tagihan::index');
     $routes->get('tagihan/create',            'Bendahara\Tagihan::create');
     $routes->post('tagihan/store',            'Bendahara\Tagihan::store');
@@ -46,7 +48,20 @@ $routes->group('bendahara', ['filter' => 'authBendahara'], function($routes) {
     $routes->post('tagihan/delete/(:num)',    'Bendahara\Tagihan::delete/$1');
     $routes->get('tagihan/detail/(:num)',     'Bendahara\Tagihan::detail/$1');
 
+    // Log Aktivitas
     $routes->get('log',                       'Bendahara\LogAktivitas::index');
+
+    // Laporan
+    $routes->get('laporan',                        'Bendahara\Laporan::index');
+    $routes->get('laporan/bulanan',                'Bendahara\Laporan::bulanan');
+    $routes->get('laporan/bulanan/pdf',            'Bendahara\Laporan::exportBulananPdf');
+    $routes->get('laporan/bulanan/excel',          'Bendahara\Laporan::exportBulananExcel');
+    $routes->get('laporan/anggota',                'Bendahara\Laporan::anggota');
+    $routes->get('laporan/anggota/pdf',            'Bendahara\Laporan::exportAnggotaPdf');
+    $routes->get('laporan/anggota/excel',          'Bendahara\Laporan::exportAnggotaExcel');
+    $routes->get('laporan/tagihan',                'Bendahara\Laporan::tagihan');
+    $routes->get('laporan/tagihan/pdf',            'Bendahara\Laporan::exportTagihanPdf');
+    $routes->get('laporan/tagihan/excel',          'Bendahara\Laporan::exportTagihanExcel');
 });
 
 // ---------- KETUA (read-only) ----------
@@ -57,6 +72,12 @@ $routes->group('ketua', ['filter' => 'authKetua'], function($routes) {
     $routes->get('tagihan',                   'Ketua\Tagihan::index');
     $routes->get('tagihan/detail/(:num)',     'Ketua\Tagihan::detail/$1');
     $routes->get('log',                       'Ketua\LogAktivitas::index');
+
+    // Laporan (view only)
+    $routes->get('laporan',                   'Ketua\Laporan::index');
+    $routes->get('laporan/bulanan',           'Ketua\Laporan::bulanan');
+    $routes->get('laporan/anggota',           'Ketua\Laporan::anggota');
+    $routes->get('laporan/tagihan',           'Ketua\Laporan::tagihan');
 });
 
 // ---------- ANGGOTA ----------

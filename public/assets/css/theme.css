@@ -553,3 +553,26 @@ body {
     padding: 22px;
   }
 }
+
+/* =====================================================
+   MODUL 5 B — Laporan
+   ===================================================== */
+.card h5 {
+  font-weight: 600;
+}
+
+.icon-box.mx-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 12px;
+  }
+  .card-header .btn-sm {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}

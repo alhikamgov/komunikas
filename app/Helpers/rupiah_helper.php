@@ -17,3 +17,32 @@ if (!function_exists('status_badge')) {
         return "<span class=\"badge-status\" style=\"background:{$color}20;color:{$color};\">{$label}</span>";
     }
 }
+
+if (!function_exists('tanggal_indo')) {
+    /**
+     * Format tanggal ke Indonesia: "15 Januari 2025".
+     */
+    function tanggal_indo($tanggal, bool $withTime = false): string
+    {
+        if (!$tanggal) return '-';
+        $bulan = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+        $ts = strtotime($tanggal);
+        $out = date('d', $ts) . ' ' . $bulan[(int) date('n', $ts)] . ' ' . date('Y', $ts);
+        if ($withTime) $out .= ' ' . date('H:i', $ts);
+        return $out;
+    }
+}
+
+if (!function_exists('bulan_indo')) {
+    function bulan_indo(int $n): string
+    {
+        $bulan = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+        return $bulan[$n] ?? '-';
+    }
+}
