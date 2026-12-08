@@ -5,9 +5,9 @@ $namaUser = session()->get('bendahara_nama')
          ?? '';
 $roleLabel = session()->get('bendahara_id') ? 'Bendahara'
            : (session()->get('ketua_id') ? 'Ketua' : 'Anggota');
-$logoutUrl = session()->get('bendahara_id') ? 'logout'
-           : (session()->get('ketua_id') ? 'ketua/logout' : 'anggota/logout');
-$current = uri_string();
+$isAdmin   = session()->get('bendahara_id') || session()->get('ketua_id');
+$logoutUrl = $isAdmin ? 'logout' : 'anggota/logout';
+$current   = uri_string();
 $isBendahara = (bool) session()->get('bendahara_id');
 $isKetua     = (bool) session()->get('ketua_id');
 
@@ -22,6 +22,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? 'Dashboard') ?> — <?= esc($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -37,16 +38,19 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <body>
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
+        <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
         <div class="sidebar-brand">
             <div class="brand-icon">
                 <?php if ($logoUrl): ?>
-                    <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo"
-                         style="width:100%;height:100%;object-fit:contain;border-radius:6px;">
+                    <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo">
                 <?php else: ?>
                     <i class="bi bi-wallet2"></i>
                 <?php endif; ?>
             </div>
-            <div>
+            <div class="brand-text">
                 <div class="brand-name"><?= esc($appName) ?></div>
                 <small><?= esc($namaUser) ?></small>
             </div>
@@ -79,13 +83,15 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         </ul>
     </aside>
 
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
     <div class="main-content">
         <header class="topbar">
-            <div class="d-flex align-items-center gap-3">
-                <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
                     <i class="bi bi-list"></i>
                 </button>
-                <div>
+                <div class="topbar-title">
                     <h6><?= esc($title ?? 'Dashboard') ?></h6>
                     <small><?= date('d F Y') ?></small>
                 </div>
@@ -115,5 +121,26 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleSidebar() {
+        const sb = document.getElementById('sidebar');
+        const isOpen = sb.classList.toggle('open');
+        document.body.classList.toggle('sidebar-open', isOpen);
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
+    }
+    // Tutup sidebar saat klik link menu di mobile
+    document.querySelectorAll('.sidebar-menu a').forEach(a => {
+        a.addEventListener('click', () => {
+            if (window.innerWidth <= 768) closeSidebar();
+        });
+    });
+    // Tutup pada ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSidebar();
+    });
+</script>
 </body>
 </html>

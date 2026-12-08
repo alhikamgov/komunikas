@@ -10,6 +10,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? $appName) ?> — <?= esc($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -27,18 +28,16 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     <nav class="landing-nav">
         <a href="<?= base_url('/') ?>" class="brand text-decoration-none">
             <?php if ($logoUrl): ?>
-                <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo"
-                     style="width:28px;height:28px;object-fit:contain;">
+                <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo" class="brand-logo">
             <?php else: ?>
                 <i class="bi bi-wallet2"></i>
             <?php endif; ?>
-            <?= esc($appName) ?>
+            <span><?= esc($appName) ?></span>
         </a>
         <div class="nav-links">
             <?= $this->renderSection('nav_extra') ?>
-            <a href="<?= base_url('login') ?>">Bendahara</a>
-            <a href="<?= base_url('ketua/login') ?>">Ketua</a>
-            <a href="<?= base_url('anggota/login') ?>">Anggota</a>
+            <a href="<?= base_url('login') ?>"><i class="bi bi-shield-lock"></i> Pengurus</a>
+            <a href="<?= base_url('anggota/login') ?>"><i class="bi bi-person-badge"></i> Anggota</a>
         </div>
     </nav>
 

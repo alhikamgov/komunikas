@@ -1,5 +1,6 @@
 <?php
 $appName = app_setting('nama_organisasi', 'KomuniKas');
+$logoUrl = app_logo_url();
 $themePrimary      = app_tema('primary', '#7FB77E');
 $themePrimaryDark  = app_tema('primary_dark', '#5B8A72');
 $themeSecondary    = app_tema('secondary', '#D4E7C5');
@@ -9,6 +10,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? 'Login') ?> — <?= esc($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -24,6 +26,16 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <body>
 <div class="auth-wrapper">
     <div class="auth-card">
+        <div class="text-center mb-3">
+            <a href="<?= base_url('/') ?>" class="text-decoration-none auth-brand-link">
+                <?php if ($logoUrl): ?>
+                    <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo" class="auth-brand-logo">
+                <?php else: ?>
+                    <i class="bi bi-wallet2"></i>
+                <?php endif; ?>
+                <span><?= esc($appName) ?></span>
+            </a>
+        </div>
         <?= $this->renderSection('content') ?>
     </div>
 </div>
