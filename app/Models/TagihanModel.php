@@ -62,11 +62,23 @@ class TagihanModel extends Model
         $lunas        = (new TagihanModel())->where('status', 'paid')->countAllResults();
         $overdue      = (new TagihanModel())->where('status', 'overdue')->countAllResults();
 
+        // Total pemasukan (terbayar)
+        $totalTerbayar = (float) ($this->db->table('tagihan')
+            ->selectSum('nominal_terbayar', 'total')
+            ->get()->getRow()->total ?? 0);
+
+        // Total tunggakan
+        $totalTunggakan = (float) ($this->db->table('tagihan')
+            ->select('SUM(nominal - nominal_terbayar) as total', false)
+            ->get()->getRow()->total ?? 0);
+
         return [
-            'total_anggota' => $totalAnggota,
-            'tagihan_aktif' => $tagihanAktif,
-            'lunas'         => $lunas,
-            'overdue'       => $overdue,
+            'total_anggota'   => $totalAnggota,
+            'tagihan_aktif'   => $tagihanAktif,
+            'lunas'           => $lunas,
+            'overdue'         => $overdue,
+            'total_terbayar'  => $totalTerbayar,
+            'total_tunggakan' => $totalTunggakan,
         ];
     }
 
@@ -116,11 +128,8 @@ class TagihanModel extends Model
         $this->update($idTagihan, ['status' => $status]);
     }
 
-    // ============== CHART (MODUL 5) ==============
+    // ============ CHART (MODUL 5) ============
 
-    /**
-     * Pemasukan N bulan terakhir: total tagihan & total terbayar per bulan.
-     */
     public function pemasukanBulanan(int $nBulan = 6): array
     {
         $start = date('Y-m-01', strtotime('-' . ($nBulan - 1) . ' months'));
@@ -149,9 +158,6 @@ class TagihanModel extends Model
         return ['labels' => $labels, 'terbayar' => $terbayar, 'total' => $total];
     }
 
-    /**
-     * Distribusi status tagihan untuk doughnut chart.
-     */
     public function distribusiStatus(): array
     {
         $rows = $this->select('status, COUNT(*) as jumlah')
@@ -165,5 +171,40 @@ class TagihanModel extends Model
             }
         }
         return $result;
+    }
+
+    // ============ DASHBOARD INFO (BARU) ============
+
+    /**
+     * Tagihan yang akan jatuh tempo dalam N hari ke depan.
+     */
+    public function akanJatuhTempo(int $hariKe = 7, int $limit = 8): array
+    {
+        return $this->select('tagihan.*, anggota.nama as nama_anggota, anggota.id_anggota as kode_anggota')
+                    ->join('anggota', 'anggota.id = tagihan.id_anggota')
+                    ->whereIn('tagihan.status', ['unpaid', 'partial'])
+                    ->where('tagihan.jatuh_tempo >=', date('Y-m-d'))
+                    ->where('tagihan.jatuh_tempo <=', date('Y-m-d', strtotime("+{$hariKe} days")))
+                    ->orderBy('tagihan.jatuh_tempo', 'ASC')
+                    ->orderBy('tagihan.id', 'ASC')
+                    ->findAll($limit);
+    }
+
+    /**
+     * Top N anggota dengan tunggakan terbesar.
+     */
+    public function topTunggakan(int $limit = 5): array
+    {
+        return $this->db->table('tagihan t')
+            ->select('a.id_anggota as kode, a.nama,
+                      COUNT(t.id) as jumlah_tagihan,
+                      SUM(t.nominal - t.nominal_terbayar) as total_tunggakan', false)
+            ->join('anggota a', 'a.id = t.id_anggota')
+            ->whereIn('t.status', ['unpaid', 'partial', 'overdue'])
+            ->where('t.nominal > t.nominal_terbayar', null, false)
+            ->groupBy('a.id')
+            ->orderBy('total_tunggakan', 'DESC')
+            ->limit($limit)
+            ->get()->getResultArray();
     }
 }

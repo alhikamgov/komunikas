@@ -38,9 +38,7 @@ class ActivityLogModel extends Model
         string $tglTo = '',
         int $perPage = 25
     ) {
-        if ($userType !== '') {
-            $this->where('user_type', $userType);
-        }
+        if ($userType !== '') $this->where('user_type', $userType);
         if ($keyword !== '') {
             $this->groupStart()
                  ->like('user_name', $keyword)
@@ -48,13 +46,17 @@ class ActivityLogModel extends Model
                  ->orLike('deskripsi', $keyword)
                  ->groupEnd();
         }
-        if ($tglFrom !== '') {
-            $this->where('created_at >=', $tglFrom . ' 00:00:00');
-        }
-        if ($tglTo !== '') {
-            $this->where('created_at <=', $tglTo . ' 23:59:59');
-        }
+        if ($tglFrom !== '') $this->where('created_at >=', $tglFrom . ' 00:00:00');
+        if ($tglTo   !== '') $this->where('created_at <=', $tglTo   . ' 23:59:59');
         $this->orderBy('created_at', 'DESC')->orderBy('id', 'DESC');
         return $this->paginate($perPage);
+    }
+
+    /**
+     * N log terbaru untuk dashboard.
+     */
+    public function recent(int $limit = 5): array
+    {
+        return $this->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->findAll($limit);
     }
 }
