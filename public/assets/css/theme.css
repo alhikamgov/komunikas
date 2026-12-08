@@ -576,3 +576,19 @@ body {
     padding: 4px 8px;
   }
 }
+
+/* =====================================================
+   MODUL 6 B — Kas Besar
+   ===================================================== */
+.badge-status.masuk {
+  background: #e4f5eb !important;
+  color: #4caf7d !important;
+}
+.badge-status.keluar {
+  background: #fdecea !important;
+  color: #e5766e !important;
+}
+
+.stat-card.cursor-pointer {
+  cursor: pointer;
+}

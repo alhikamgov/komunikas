@@ -1,5 +1,6 @@
 <?php
 namespace App\Controllers\Ketua;
+
 use App\Controllers\BaseController;
 use App\Models\ActivityLogModel;
 
@@ -14,14 +15,32 @@ class LogAktivitas extends BaseController
 
         $model = new ActivityLogModel();
         return view('bendahara/log/index', [
-            'title'    => 'Log Aktivitas',
-            'userType' => $userType,
-            'keyword'  => $keyword,
-            'tglFrom'  => $tglFrom,
-            'tglTo'    => $tglTo,
-            'logs'     => $model->listPaginate($userType, $keyword, $tglFrom, $tglTo, 25),
-            'pager'    => $model->pager,
-            'readonly' => true,
+            'title'     => 'Log Aktivitas',
+            'userType'  => $userType,
+            'keyword'   => $keyword,
+            'tglFrom'   => $tglFrom,
+            'tglTo'     => $tglTo,
+            'logs'      => $model->listPaginate($userType, $keyword, $tglFrom, $tglTo, 25),
+            'pager'     => $model->pager,
+            'can_clear' => true,
         ]);
+    }
+
+    public function bersihkan()
+    {
+        // Truncate + reset auto-increment
+        (new ActivityLogModel())->db->table('activity_log')->truncate();
+
+        // Catat aksi bersihkan itu sendiri
+        (new ActivityLogModel())->catat(
+            'ketua',
+            (int) session()->get('ketua_id'),
+            (string) session()->get('ketua_nama'),
+            'bersihkan_log',
+            'Membersihkan seluruh log aktivitas sistem'
+        );
+
+        return redirect()->to('/ketua/log')
+            ->with('success', 'Seluruh log aktivitas telah dibersihkan.');
     }
 }

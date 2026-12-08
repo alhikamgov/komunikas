@@ -1,10 +1,20 @@
 <?= $this->extend('layouts/main') ?>
-
 <?= $this->section('content') ?>
+
 <div class="card">
-    <div class="card-header">
-        <i class="bi bi-clock-history"></i> Log Aktivitas Sistem
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-clock-history"></i> Log Aktivitas Sistem</span>
+        <?php if (!empty($can_clear)): ?>
+            <form action="<?= base_url('ketua/log/bersihkan') ?>" method="post" class="d-inline"
+                  onsubmit="return confirm('Hapus SELURUH log aktivitas? Aksi ini tidak bisa dibatalkan.')">
+                <?= csrf_field() ?>
+                <button class="btn btn-sm btn-outline-secondary" style="color:#E5766E;">
+                    <i class="bi bi-trash"></i> Bersihkan Log
+                </button>
+            </form>
+        <?php endif; ?>
     </div>
+
     <div class="card-body">
         <form method="get" class="row g-2 mb-3">
             <div class="col-md-3">
@@ -30,8 +40,7 @@
                 <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Filter</button>
             </div>
             <div class="col-md-1">
-                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/log') ?>"
-                   class="btn btn-outline-secondary w-100" title="Reset">Reset</a>
+                <a href="<?= base_url('ketua/log') ?>" class="btn btn-outline-secondary w-100" title="Reset">Reset</a>
             </div>
         </form>
 
@@ -39,11 +48,11 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th>Waktu</th>
+                        <th style="width:160px;">Waktu</th>
                         <th>User</th>
                         <th>Aksi</th>
                         <th>Deskripsi</th>
-                        <th>IP</th>
+                        <th style="width:120px;">IP</th>
                     </tr>
                 </thead>
                 <tbody>

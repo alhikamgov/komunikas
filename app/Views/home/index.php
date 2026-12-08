@@ -1,10 +1,13 @@
 <?= $this->extend('layouts/public') ?>
 
 <?= $this->section('content') ?>
+<?php
+$appName  = app_setting('nama_organisasi', 'KomuniKas');
+$deskripsi = app_setting('deskripsi', 'Sistem kas organisasi modern untuk bendahara, ketua, dan anggota.');
+?>
 <div class="landing-hero">
-    <h1>Kelola Kas Organisasi dengan Mudah</h1>
-    <p>Sistem kas organisasi modern untuk bendahara, ketua, dan anggota.<br>
-       Cek tagihan tanpa perlu login.</p>
+    <h1>Kelola Kas <?= esc($appName) ?> dengan Mudah</h1>
+    <p><?= nl2br(esc($deskripsi)) ?><br>Cek tagihan tanpa perlu login.</p>
 </div>
 
 <div class="landing-card">

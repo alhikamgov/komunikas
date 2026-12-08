@@ -115,6 +115,8 @@ vendor/
 # Khusus proyek Kas
 public/uploads/bukti/*
 !public/uploads/bukti/.gitkeep
+public/uploads/logo/*
+!public/uploads/logo/.gitkeep
 *.log
 .idea/
 .vscode/
