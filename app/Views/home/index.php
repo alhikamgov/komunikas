@@ -16,9 +16,6 @@ $deskripsi = app_setting('deskripsi', 'Sistem kas organisasi modern — cek tagi
         <i class="bi bi-search"></i>
     </div>
     <h5 class="mb-1">Cek Tagihan Anda</h5>
-    <p class="text-muted mb-3" style="font-size:13px;">
-        Masukkan ID Anggota dan tanggal lahir untuk melihat tagihan.
-    </p>
 
     <?php if (session()->getFlashdata('error')): ?>
         <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>

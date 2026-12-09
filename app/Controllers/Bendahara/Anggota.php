@@ -26,7 +26,7 @@ class Anggota extends BaseController
             'title'    => 'Daftar Anggota',
             'keyword'  => $keyword,
             'status'   => $status,
-            'anggota'  => $this->anggotaModel->searchPaginate($keyword, $status, 15),
+            'anggota'  => $this->anggotaModel->searchPaginate($keyword, $status, 10),
             'pager'    => $this->anggotaModel->pager,
             'readonly' => false,
         ]);

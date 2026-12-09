@@ -18,15 +18,14 @@
                     <label class="form-label">Judul Tagihan <span class="text-danger">*</span></label>
                     <input type="text" name="judul" class="form-control"
                            value="<?= esc(old('judul', $tagihan['judul'] ?? '')) ?>"
-                           maxlength="200" required placeholder="mis. Kas Bulanan Januari 2025">
+                           maxlength="200" required placeholder="Contoh : Kas Januari 2027">
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Periode</label>
                     <input type="text" name="periode" class="form-control"
                            value="<?= esc(old('periode', $tagihan['periode'] ?? '')) ?>"
-                           maxlength="50" placeholder="mis. 2025-01">
-                    <small class="text-muted">Bebas sesuai kebutuhan.</small>
+                           maxlength="50" placeholder="Contoh : 01-2027">
                 </div>
 
                 <?php if (!$isEdit): ?>
@@ -47,7 +46,6 @@
                         <label class="form-label">Anggota</label>
                         <input type="text" class="form-control" disabled
                                value="<?= esc($anggota[array_search($tagihan['id_anggota'], array_column($anggota, 'id'))]['nama'] ?? '—') ?>">
-                        <small class="text-muted">Anggota tidak dapat diubah saat edit.</small>
                     </div>
                 <?php endif; ?>
 
@@ -56,7 +54,6 @@
                     <input type="number" name="nominal" class="form-control"
                            value="<?= esc(old('nominal', $tagihan['nominal'] ?? '')) ?>"
                            min="1" step="any" required placeholder="50000">
-                    <small class="text-muted">Bebas, mis. 20000 atau 25000.</small>
                 </div>
 
                 <div class="col-md-3">
@@ -68,7 +65,7 @@
                 <div class="col-12">
                     <label class="form-label">Deskripsi</label>
                     <textarea name="deskripsi" class="form-control" rows="3" maxlength="500"
-                              placeholder="Opsional — penjelasan tagihan"><?= esc(old('deskripsi', $tagihan['deskripsi'] ?? '')) ?></textarea>
+                              placeholder="(Opsional)"><?= esc(old('deskripsi', $tagihan['deskripsi'] ?? '')) ?></textarea>
                 </div>
             </div>
 

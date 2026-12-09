@@ -110,10 +110,9 @@
     <?php endif; ?>
 
     <div class="alert alert-info" style="font-size:13px;">
-        <i class="bi bi-info-circle"></i>
-        Ingin melakukan pembayaran atau melihat detail?
-        <a href="<?= base_url('anggota/login') ?>" class="alert-link">Login sebagai anggota</a>
-        menggunakan ID dan tanggal lahir Anda.
+        <i class="bi bi-info-circle"> </i>
+        <a href="<?= base_url('anggota/login') ?>" class="alert-link">Login sebagai Anggota</a>
+        untuk melakukan pembayaran.
     </div>
 </div>
 <?= $this->endSection() ?>

@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <div class="card">
-    <div class="card-header"><i class="bi bi-people"></i> Tambah Tagihan Massal</div>
+    <div class="card-header"><i class="bi bi-people"></i> Tambah Tagihan (Massal)</div>
     <div class="card-body">
         <form method="post" action="<?= base_url('bendahara/tagihan/massal') ?>" id="formMassal">
             <?= csrf_field() ?>
@@ -11,12 +11,12 @@
                 <div class="col-md-6">
                     <label class="form-label">Judul Tagihan <span class="text-danger">*</span></label>
                     <input type="text" name="judul" class="form-control" required
-                           maxlength="200" placeholder="mis. Kas Bulanan Januari 2025">
+                           maxlength="200" placeholder="Contoh : Kas Januari 2027">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Periode</label>
                     <input type="text" name="periode" class="form-control"
-                           maxlength="50" placeholder="2025-01">
+                           maxlength="50" placeholder="Contoh : 01-2027">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Jatuh Tempo <span class="text-danger">*</span></label>
@@ -25,7 +25,7 @@
                 <div class="col-12">
                     <label class="form-label">Deskripsi</label>
                     <textarea name="deskripsi" class="form-control" rows="2" maxlength="500"
-                              placeholder="Opsional — berlaku untuk semua baris"></textarea>
+                              placeholder="(Opsional)"></textarea>
                 </div>
             </div>
 

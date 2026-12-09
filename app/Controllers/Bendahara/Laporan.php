@@ -18,60 +18,18 @@ class Laporan extends BaseController
 
     public function index()
     {
-        return view('bendahara/laporan/index', [
-            'title'    => 'Laporan',
-            'readonly' => false,
-        ]);
-    }
-
-    // ============ VIEW ============
-
-    public function bulanan()
-    {
-        $tahun = (int) ($this->request->getGet('tahun') ?: date('Y'));
-        return view('bendahara/laporan/bulanan', [
-            'title'    => 'Laporan Bulanan',
-            'tahun'    => $tahun,
-            'rekap'    => $this->laporanModel->rekapBulanan($tahun),
-            'readonly' => false,
-        ]);
-    }
-
-    public function anggota()
-    {
+        $tahun   = (int) ($this->request->getGet('tahun') ?: date('Y'));
         $tglFrom = (string) ($this->request->getGet('tgl_from') ?: date('Y-01-01'));
         $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
-        return view('bendahara/laporan/anggota', [
-            'title'    => 'Laporan Per Anggota',
-            'tglFrom'  => $tglFrom,
-            'tglTo'    => $tglTo,
-            'data'     => $this->laporanModel->rekapPerAnggota($tglFrom, $tglTo),
-            'readonly' => false,
-        ]);
-    }
 
-    public function tagihan()
-    {
-        $tglFrom = (string) ($this->request->getGet('tgl_from') ?: date('Y-m-01'));
-        $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
-        $status  = (string) ($this->request->getGet('status')   ?: '');
-        $data    = $this->laporanModel->daftarTagihan($tglFrom, $tglTo, $status);
-
-        $total = ['nominal' => 0, 'terbayar' => 0, 'tunggakan' => 0];
-        foreach ($data as $t) {
-            $total['nominal']   += (float) $t['nominal'];
-            $total['terbayar']  += (float) $t['nominal_terbayar'];
-            $total['tunggakan'] += ((float) $t['nominal'] - (float) $t['nominal_terbayar']);
-        }
-
-        return view('bendahara/laporan/tagihan', [
-            'title'    => 'Laporan Per Tagihan',
-            'tglFrom'  => $tglFrom,
-            'tglTo'    => $tglTo,
-            'status'   => $status,
-            'data'     => $data,
-            'total'    => $total,
-            'readonly' => false,
+        return view('bendahara/laporan/index', [
+            'title'       => 'Laporan',
+            'tahun'       => $tahun,
+            'rekap'       => $this->laporanModel->rekapBulanan($tahun),
+            'tglFrom'     => $tglFrom,
+            'tglTo'       => $tglTo,
+            'dataAnggota' => $this->laporanModel->rekapPerAnggota($tglFrom, $tglTo),
+            'readonly'    => false,
         ]);
     }
 
@@ -99,31 +57,6 @@ class Laporan extends BaseController
             'pengaturan' => (new PengaturanModel())->getAll(),
         ]);
         (new PdfGenerator())->download($html, "Laporan-Per-Anggota-{$tglFrom}_sd_{$tglTo}.pdf");
-    }
-
-    public function exportTagihanPdf()
-    {
-        $tglFrom = (string) ($this->request->getGet('tgl_from') ?: date('Y-m-01'));
-        $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
-        $status  = (string) ($this->request->getGet('status')   ?: '');
-        $data    = $this->laporanModel->daftarTagihan($tglFrom, $tglTo, $status);
-
-        $total = ['nominal' => 0, 'terbayar' => 0, 'tunggakan' => 0];
-        foreach ($data as $t) {
-            $total['nominal']   += (float) $t['nominal'];
-            $total['terbayar']  += (float) $t['nominal_terbayar'];
-            $total['tunggakan'] += ((float) $t['nominal'] - (float) $t['nominal_terbayar']);
-        }
-
-        $html = view('bendahara/laporan/pdf/tagihan', [
-            'tglFrom'    => $tglFrom,
-            'tglTo'      => $tglTo,
-            'status'     => $status,
-            'data'       => $data,
-            'total'      => $total,
-            'pengaturan' => (new PengaturanModel())->getAll(),
-        ]);
-        (new PdfGenerator())->download($html, "Laporan-Per-Tagihan-{$tglFrom}_sd_{$tglTo}.pdf", 'A4', 'landscape');
     }
 
     // ============ EXPORT EXCEL ============
@@ -216,56 +149,5 @@ class Laporan extends BaseController
         $excel->currency(['D', 'E', 'F'], 5, $row);
         $excel->autoSize();
         $excel->download("Laporan-Per-Anggota-{$tglFrom}_sd_{$tglTo}.xlsx");
-    }
-
-    public function exportTagihanExcel()
-    {
-        $tglFrom = (string) ($this->request->getGet('tgl_from') ?: date('Y-m-01'));
-        $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
-        $status  = (string) ($this->request->getGet('status')   ?: '');
-        $data    = $this->laporanModel->daftarTagihan($tglFrom, $tglTo, $status);
-
-        $excel = new ExcelGenerator('Laporan Per Tagihan');
-        $sheet = $excel->sheet();
-
-        $sheet->setCellValue('A1', 'Laporan Daftar Tagihan');
-        $excel->title(1, 9);
-        $sheet->setCellValue('A2', 'Periode: ' . tanggal_indo($tglFrom) . ' — ' . tanggal_indo($tglTo)
-            . ($status !== '' ? ' | Status: ' . ucfirst($status) : ''));
-
-        $sheet->fromArray([
-            'Order ID', 'Anggota', 'Judul', 'Jatuh Tempo',
-            'Nominal', 'Terbayar', 'Tunggakan', 'Status',
-        ], null, 'A4');
-        $excel->header(4, 8);
-
-        $row = 5;
-        $total = ['nominal' => 0, 'terbayar' => 0, 'tunggakan' => 0];
-        foreach ($data as $d) {
-            $tunggakan = (float) $d['nominal'] - (float) $d['nominal_terbayar'];
-            $sheet->fromArray([
-                $d['order_id'],
-                $d['kode_anggota'] . ' - ' . $d['nama_anggota'],
-                $d['judul'],
-                date('d/m/Y', strtotime($d['jatuh_tempo'])),
-                (float) $d['nominal'],
-                (float) $d['nominal_terbayar'],
-                $tunggakan,
-                strtoupper($d['status']),
-            ], null, "A{$row}");
-            $total['nominal']   += (float) $d['nominal'];
-            $total['terbayar']  += (float) $d['nominal_terbayar'];
-            $total['tunggakan'] += $tunggakan;
-            $row++;
-        }
-
-        $sheet->fromArray([
-            'TOTAL', '', '', '', $total['nominal'], $total['terbayar'], $total['tunggakan'], '',
-        ], null, "A{$row}");
-        $excel->total($row, 8);
-
-        $excel->currency(['E', 'F', 'G'], 5, $row);
-        $excel->autoSize();
-        $excel->download("Laporan-Per-Tagihan-{$tglFrom}_sd_{$tglTo}.xlsx");
     }
 }

@@ -34,11 +34,6 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
             <?php endif; ?>
             <span><?= esc($appName) ?></span>
         </a>
-        <div class="nav-links">
-            <?= $this->renderSection('nav_extra') ?>
-            <a href="<?= base_url('login') ?>"><i class="bi bi-shield-lock"></i> Pengurus</a>
-            <a href="<?= base_url('anggota/login') ?>"><i class="bi bi-person-badge"></i> Anggota</a>
-        </div>
     </nav>
 
     <main class="landing-main">

@@ -19,7 +19,7 @@ class Tagihan extends BaseController
             'keyword'  => $keyword,
             'status'   => $status,
             'periode'  => $periode,
-            'tagihan'  => $model->searchPaginate($keyword, $status, $periode, 15),
+            'tagihan'  => $model->searchPaginate($keyword, $status, $periode, 10),
             'pager'    => $model->pager,
             'readonly' => true,
         ]);

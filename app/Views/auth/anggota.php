@@ -20,7 +20,6 @@
                placeholder="Contoh: 10000001"
                minlength="8" maxlength="16" inputmode="numeric" pattern="\d{8,16}"
                value="<?= esc(old('id_anggota')) ?>" required autofocus autocomplete="off">
-        <small class="text-muted">8–16 digit sesuai data organisasi</small>
     </div>
     <div class="mb-4">
         <label class="form-label">Tanggal Lahir</label>

@@ -41,7 +41,6 @@
                     <input type="text" name="no_wa" class="form-control"
                            value="<?= esc(old('no_wa', $anggota['no_wa'] ?? '')) ?>"
                            maxlength="20" placeholder="628xxxxxxxxxx">
-                    <small class="text-muted">Format internasional, mis. <code>6281234567890</code>. Untuk reminder H-7.</small>
                 </div>
 
                 <div class="col-md-6">

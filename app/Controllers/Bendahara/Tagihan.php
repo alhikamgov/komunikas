@@ -31,7 +31,7 @@ class Tagihan extends BaseController
             'keyword'  => $keyword,
             'status'   => $status,
             'periode'  => $periode,
-            'tagihan'  => $this->tagihanModel->searchPaginate($keyword, $status, $periode, 15),
+            'tagihan'  => $this->tagihanModel->searchPaginate($keyword, $status, $periode, 10),
             'pager'    => $this->tagihanModel->pager,
             'readonly' => false,
         ]);
@@ -83,7 +83,7 @@ class Tagihan extends BaseController
     public function massalForm()
     {
         return view('bendahara/tagihan/massal', [
-            'title'   => 'Tambah Tagihan Massal',
+            'title'   => 'Tambah Tagihan (Massal)',
             'anggota' => $this->anggotaModel->where('status', 'aktif')->orderBy('nama')->findAll(),
         ]);
     }
