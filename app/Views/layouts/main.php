@@ -71,6 +71,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
                 <li><a href="<?= base_url('ketua/laporan') ?>" class="<?= str_starts_with($current, 'ketua/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Laporan</a></li>
             <?php else: ?>
                 <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= str_starts_with($current, 'anggota/dashboard') || str_starts_with($current, 'anggota/tagihan') ? 'active' : '' ?>"><i class="bi bi-house"></i> Dashboard</a></li>
+                <li><a href="<?= base_url('anggota/ubah-pin') ?>" class="<?= str_starts_with($current, 'anggota/ubah-pin') ? 'active' : '' ?>"><i class="bi bi-shield-lock"></i> Ubah PIN</a></li>
             <?php endif; ?>
             <li class="mt-3">
                 <a href="<?= base_url($logoutUrl) ?>" style="color:#ffd3d3;">

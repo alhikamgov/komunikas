@@ -23,6 +23,7 @@ class Anggota extends BaseController
             'title'    => 'Daftar Anggota',
             'keyword'  => $keyword,
             'status'   => $status,
+            // Paginate 10 data, urutkan berdasarkan ID Anggota (diatur di Model)
             'anggota'  => $this->anggotaModel->searchPaginate($keyword, $status, 10),
             'pager'    => $this->anggotaModel->pager,
             'readonly' => false,
@@ -50,6 +51,10 @@ class Anggota extends BaseController
         if ($this->anggotaModel->findByKode($data['id_anggota'])) {
             return redirect()->back()->withInput()->with('errors', ['id_anggota' => 'ID Anggota sudah digunakan.']);
         }
+
+        // Logika PIN: Jika diisi pakai inputan, jika kosong default 123456
+        $pin = $this->request->getPost('pin');
+        $data['pin'] = !empty($pin) ? password_hash((string)$pin, PASSWORD_BCRYPT) : password_hash('123456', PASSWORD_BCRYPT);
 
         $this->anggotaModel->insert($data);
 
@@ -85,6 +90,12 @@ class Anggota extends BaseController
                                        ->first();
         if ($existing) {
             return redirect()->back()->withInput()->with('errors', ['id_anggota' => 'ID Anggota sudah digunakan oleh anggota lain.']);
+        }
+
+        // Logika PIN: Hanya update jika Bendahara mengisi field PIN
+        $pin = $this->request->getPost('pin');
+        if (!empty($pin)) {
+            $data['pin'] = password_hash((string)$pin, PASSWORD_BCRYPT);
         }
 
         $this->anggotaModel->update($id, $data);
@@ -221,6 +232,7 @@ class Anggota extends BaseController
                 'id_anggota'    => $idAnggota,
                 'nama'          => $nama,
                 'tanggal_lahir' => $tglLahir,
+                'pin'           => password_hash('123456', PASSWORD_BCRYPT), // Default PIN saat import
                 'no_wa'         => $noWa,
                 'email'         => $email !== '' ? $email : null,
                 'alamat'        => $alamat !== '' ? $alamat : null,
@@ -231,7 +243,7 @@ class Anggota extends BaseController
         fclose($handle);
         $this->anggotaModel->db->transComplete();
 
-        $msg = "Import selesai: {$berhasil} berhasil, {$gagal} gagal.";
+        $msg = "Import selesai: {$berhasil} berhasil, {$gagal} gagal. (PIN default: 123456)";
         if ($errors) {
             return redirect()->to('/bendahara/anggota')->with('success', $msg)->with('errors', $errors);
         }

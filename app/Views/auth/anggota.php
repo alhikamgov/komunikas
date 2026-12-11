@@ -21,9 +21,9 @@
                value="<?= esc(old('id_anggota')) ?>" required autofocus autocomplete="off">
     </div>
     <div class="mb-4">
-        <label class="form-label">Tanggal Lahir</label>
-        <input type="date" name="tanggal_lahir" class="form-control"
-               value="<?= esc(old('tanggal_lahir')) ?>" required autocomplete="bday">
+        <label class="form-label">PIN (6 Angka)</label>
+        <input type="password" name="pin" class="form-control" placeholder="••••••" required
+            maxlength="6" inputmode="numeric" pattern="\d{6}">
     </div>
     <button class="btn btn-primary w-100">
         <i class="bi bi-box-arrow-in-right"></i> Masuk

@@ -16,7 +16,7 @@ class AuthAnggota extends BaseController
     {
         $ip        = $this->request->getIPAddress();
         $idAnggota = trim((string) $this->request->getPost('id_anggota'));
-        $tglLahir  = (string) $this->request->getPost('tanggal_lahir');
+        $pin       = (string) $this->request->getPost('pin'); // Ambil PIN
 
         $attemptModel = new LoginAttemptModel();
         if ($attemptModel->countFailed($ip, 'anggota') >= 5) {
@@ -25,13 +25,13 @@ class AuthAnggota extends BaseController
 
         $anggotaModel = new AnggotaModel();
         $anggota = $anggotaModel->where('id_anggota', $idAnggota)
-                                ->where('tanggal_lahir', $tglLahir)
                                 ->where('status', 'aktif')
                                 ->first();
 
-        if (!$anggota) {
+        // Verifikasi PIN
+        if (!$anggota || empty($anggota['pin']) || !password_verify($pin, $anggota['pin'])) {
             $attemptModel->log($ip, $idAnggota, 'anggota', false);
-            return redirect()->back()->with('error', 'ID atau tanggal lahir tidak sesuai.')->withInput();
+            return redirect()->back()->with('error', 'ID Anggota atau PIN tidak sesuai.')->withInput();
         }
 
         $attemptModel->log($ip, $idAnggota, 'anggota', true);
@@ -42,6 +42,7 @@ class AuthAnggota extends BaseController
             'anggota_nama'  => $anggota['nama'],
             'anggota_no_wa' => $anggota['no_wa'],
         ]);
+
         return redirect()->to('/anggota/dashboard');
     }
 

@@ -19,8 +19,7 @@
                            value="<?= esc(old('id_anggota', $anggota['id_anggota'] ?? '')) ?>"
                            minlength="8" maxlength="16" inputmode="numeric"
                            pattern="\d{8,16}" required
-                           placeholder="8–16 digit, mis. 10000001">
-                    <small class="text-muted">Anggota login pakai ID ini + tanggal lahir.</small>
+                           placeholder="8–16 digit angka">
                 </div>
 
                 <div class="col-md-6">
@@ -37,17 +36,25 @@
                 </div>
 
                 <div class="col-md-6">
+                    <label class="form-label">PIN Keamanan (6 Angka)</label>
+                    <input type="text" name="pin" class="form-control"
+                           placeholder="<?= $isEdit ? 'Kosongkan jika tidak ingin ganti' : 'Default: 123456' ?>"
+                           maxlength="6" pattern="\d{6}" inputmode="numeric">
+                </div>
+
+                <div class="col-md-6">
                     <label class="form-label">No. WhatsApp</label>
                     <input type="text" name="no_wa" class="form-control"
                            value="<?= esc(old('no_wa', $anggota['no_wa'] ?? '')) ?>"
                            maxlength="20" placeholder="628xxxxxxxxxx">
+                    <small class="text-muted">Format: <code>6281234567890</code> (untuk notifikasi).</small>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Email</label>
                     <input type="email" name="email" class="form-control"
                            value="<?= esc(old('email', $anggota['email'] ?? '')) ?>"
-                           maxlength="150" placeholder="opsional@email.com">
+                           maxlength="150">
                 </div>
 
                 <div class="col-md-6">

@@ -24,13 +24,13 @@ Dokumen ini adalah "Single Source of Truth" untuk proyek **KomuniKas**. Jika And
 
 1.  **Bendahara (Admin):** Full akses (CRUD Anggota, Tagihan, Laporan, Pengaturan).
 2.  **Ketua (Pengawas):** Read-Only (Hanya bisa melihat Dashboard, Anggota, Tagihan, Laporan). Tidak bisa mengubah/menghapus data.
-3.  **Anggota:** Login menggunakan `id_anggota` (8-16 digit) + `tanggal_lahir` (tanpa password). Hanya bisa melihat tagihan pribadi dan melakukan pembayaran QRIS.
+3.  **Anggota:** Login menggunakan `id_anggota` (8-16 digit) + `PIN` (6 angka). Bisa melihat tagihan pribadi dan melakukan pembayaran QRIS, Anggota dapat mengganti PIN-nya sendiri melalui menu "Ubah PIN".
     - _Login Pengurus (Bendahara & Ketua) digabung dalam satu halaman `/login`._
 
 ## 4. 🗄️ Skema Database (Tabel Utama)
 
 - `users`: Data Bendahara & Ketua (password di-hash).
-- `anggota`: Data anggota (id_anggota, nama, tgl_lahir, no_wa, dll).
+- `anggota`: Data anggota (id_anggota, nama, tgl_lahir, pin, no_wa, dll).
 - `tagihan`: Data tagihan (order_id, nominal, nominal_terbayar, status: unpaid/partial/paid/overdue).
 - `pembayaran`: Transaksi DOKU (order_id, nominal, status: pending/success/failed/expired, payment_url, qr_string).
 - `pengaturan`: Key-value store (nama_organisasi, tema warna, doku_client_id, fonnte_token, wa_bendahara, wa_ketua).
@@ -69,7 +69,7 @@ Dipicu **HANYA** setelah pembayaran sukses (`markSuccess`):
 
 - **Bendahara:** `bendahara@kas.local` / `bendahara123`
 - **Ketua:** `ketua@kas.local` / `ketua123`
-- **Anggota:** ID `3922550047` / Tgl Lahir `2002-09-16`
+- **Anggota:** ID `3922550047` / PIN `123456`
 
 ## 8. 📂 Struktur Folder Penting
 

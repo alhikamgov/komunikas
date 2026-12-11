@@ -72,6 +72,8 @@ $routes->group('anggota', ['filter' => 'authAnggota'], function($routes) {
     $routes->get('dashboard',             'Dashboard::anggota');
     $routes->get('tagihan',               'Anggota\Tagihan::index');
     $routes->get('tagihan/detail/(:num)', 'Anggota\Tagihan::detail/$1');
+    $routes->get('ubah-pin',  'Anggota\Profil::ubahPin');
+    $routes->post('ubah-pin', 'Anggota\Profil::updatePin');
 
     // Pembayaran QRIS
     $routes->post('pembayaran/create/(:num)',    'Anggota\Pembayaran::create/$1');

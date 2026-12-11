@@ -6,7 +6,7 @@ class AnggotaModel extends Model
 {
     protected $table         = 'anggota';
     protected $primaryKey    = 'id';
-    protected $allowedFields = ['id_anggota','nama','tanggal_lahir','no_wa','email','alamat','status'];
+    protected $allowedFields = ['id_anggota','nama','tanggal_lahir', 'pin', 'no_wa','email','alamat','status'];
     protected $useTimestamps = true;
 
     public function searchPaginate(string $keyword = '', string $status = '', int $perPage = 10)
