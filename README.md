@@ -108,12 +108,6 @@ app.baseURL = 'http://localhost:8080/'
 
 **4. Setup database**
 
-1. Buat database baru bernama `komunikas`.
-2. Import file `dummy-data.sql` (ada di dalam repositori) ke database tersebut.
-
-> [!NOTE]
-> Jika tabel `login_attempts` atau `webhook_log` error/tidak ada, pastikan file SQL sudah dijalankan hingga tuntas.
-
 **5. Jalankan server**
 
 ```bash
@@ -121,21 +115,6 @@ php spark serve
 ```
 
 Akses di browser: <http://localhost:8080>
-
----
-
-## 🔐 Kredensial Default (Testing)
-
-| Role      | Email / ID            | Password / Tgl Lahir |
-| --------- | --------------------- | -------------------- |
-| Bendahara | `bendahara@kas.local` | `bendahara123`       |
-| Ketua     | `ketua@kas.local`     | `ketua123`           |
-| Anggota   | `3922550047`          | `2002-09-16`         |
-
-> [!WARNING]
-> Kredensial di atas hanya untuk **testing lokal**. Jangan gunakan data ini di server produksi. Hapus atau ganti semua akun dummy dan password sebelum deploy.
-
----
 
 ## ⚙️ Kustomisasi (Untuk Admin)
 
