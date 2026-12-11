@@ -3,7 +3,6 @@
 
 <div class="auth-logo"><i class="bi bi-shield-lock"></i></div>
 <h4 class="auth-title">Login Pengurus</h4>
-<p class="auth-subtitle">Bendahara &amp; Ketua</p>
 
 <?php if (session()->getFlashdata('error')): ?>
     <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
@@ -37,11 +36,5 @@
 <a href="<?= base_url('anggota/login') ?>" class="btn btn-outline-secondary w-100">
     <i class="bi bi-person-badge"></i> Login Anggota
 </a>
-
-<div class="text-center mt-3" style="font-size:12px;color:var(--muted);">
-    <a href="<?= base_url('/') ?>" style="color:var(--primary-dark);text-decoration:none;">
-        <i class="bi bi-arrow-left"></i> Beranda
-    </a>
-</div>
 
 <?= $this->endSection() ?>
