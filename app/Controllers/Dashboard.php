@@ -7,17 +7,42 @@ class Dashboard extends BaseController
 {
     public function bendahara()
     {
+        $tagihanModel = new TagihanModel();
+        $pembayaranModel = new \App\Models\PembayaranModel();
+
+        // Ambil riwayat pembayaran sukses beserta data anggotanya
+        $riwayat = $pembayaranModel->select('pembayaran.*, anggota.nama as nama_anggota, anggota.id_anggota as kode_anggota, tagihan.judul as judul_tagihan, tagihan.status as status_tagihan')
+            ->join('anggota', 'anggota.id = pembayaran.id_anggota')
+            ->join('tagihan', 'tagihan.id = pembayaran.id_tagihan')
+            ->where('pembayaran.status', 'success')
+            ->orderBy('pembayaran.paid_at', 'DESC')
+            ->paginate(5, 'pembayaran');
+
         return view('dashboard/bendahara', [
-            'nama' => session()->get('bendahara_nama'),
-            'stat' => (new TagihanModel())->statistik(),
+            'nama' => app_setting('nama_bendahara', session()->get('bendahara_nama')),
+            'stat' => $tagihanModel->statistik(),
+            'riwayat' => $riwayat,
+            'pager' => $pembayaranModel->pager
         ]);
     }
 
     public function ketua()
     {
+        $tagihanModel = new TagihanModel();
+        $pembayaranModel = new \App\Models\PembayaranModel();
+
+        $riwayat = $pembayaranModel->select('pembayaran.*, anggota.nama as nama_anggota, anggota.id_anggota as kode_anggota, tagihan.judul as judul_tagihan, tagihan.status as status_tagihan')
+            ->join('anggota', 'anggota.id = pembayaran.id_anggota')
+            ->join('tagihan', 'tagihan.id = pembayaran.id_tagihan')
+            ->where('pembayaran.status', 'success')
+            ->orderBy('pembayaran.paid_at', 'DESC')
+            ->paginate(10, 'pembayaran');
+
         return view('dashboard/ketua', [
-            'nama' => session()->get('ketua_nama'),
-            'stat' => (new TagihanModel())->statistik(),
+            'nama' => app_setting('nama_ketua', session()->get('ketua_nama')),
+            'stat' => $tagihanModel->statistik(),
+            'riwayat' => $riwayat,
+            'pager' => $pembayaranModel->pager
         ]);
     }
 

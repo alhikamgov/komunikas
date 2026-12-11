@@ -1,15 +1,16 @@
 <?php
-$namaUser = session()->get('bendahara_nama')
-         ?? session()->get('ketua_nama')
-         ?? session()->get('anggota_nama')
-         ?? '';
-$roleLabel = session()->get('bendahara_id') ? 'Bendahara'
-           : (session()->get('ketua_id') ? 'Ketua' : 'Anggota');
-$isAdmin   = session()->get('bendahara_id') || session()->get('ketua_id');
-$logoutUrl = $isAdmin ? 'logout' : 'anggota/logout';
-$current   = uri_string();
 $isBendahara = (bool) session()->get('bendahara_id');
 $isKetua     = (bool) session()->get('ketua_id');
+$isAdmin     = $isBendahara || $isKetua;
+
+// Ambil nama dari pengaturan, fallback ke session
+$namaUser = $isBendahara ? app_setting('nama_bendahara', 'Bendahara') 
+          : ($isKetua ? app_setting('nama_ketua', 'Ketua') 
+          : session()->get('anggota_nama'));
+
+$roleLabel = $isBendahara ? 'Bendahara' : ($isKetua ? 'Ketua' : 'Anggota');
+$logoutUrl = $isAdmin ? 'logout' : 'anggota/logout';
+$current   = uri_string();
 
 $appName     = app_setting('nama_organisasi', 'KomuniKas');
 $logoUrl     = app_logo_url();
@@ -68,7 +69,6 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
                 <li><a href="<?= base_url('ketua/anggota') ?>" class="<?= str_starts_with($current, 'ketua/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Anggota</a></li>
                 <li><a href="<?= base_url('ketua/tagihan') ?>" class="<?= str_starts_with($current, 'ketua/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan</a></li>
                 <li><a href="<?= base_url('ketua/laporan') ?>" class="<?= str_starts_with($current, 'ketua/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Laporan</a></li>
-                <li><a href="<?= base_url('ketua/log') ?>" class="<?= str_starts_with($current, 'ketua/log') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Log Aktivitas</a></li>
             <?php else: ?>
                 <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= str_starts_with($current, 'anggota/dashboard') || str_starts_with($current, 'anggota/tagihan') ? 'active' : '' ?>"><i class="bi bi-house"></i> Dashboard</a></li>
             <?php endif; ?>
@@ -89,8 +89,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
                     <i class="bi bi-list"></i>
                 </button>
                 <div class="topbar-title">
-                    <h6><?= esc($title ?? 'Dashboard') ?></h6>
-                    <small><?= date('d F Y') ?></small>
+                    <h6 class="mb-0"><?= esc($title ?? 'Dashboard') ?></h6>
                 </div>
             </div>
             <span class="badge-soft"><?= esc($roleLabel) ?></span>
@@ -132,9 +131,6 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         a.addEventListener('click', () => {
             if (window.innerWidth <= 768) closeSidebar();
         });
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeSidebar();
     });
 </script>
 </body>

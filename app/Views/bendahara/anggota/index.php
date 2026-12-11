@@ -39,7 +39,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle text-nowrap">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -90,7 +90,7 @@
             </table>
         </div>
 
-        <div class="mt-3 d-flex justify-content-end"><?= $pager->links() ?></div>
+        <div class="mt-3 d-flex justify-content-end"><?= $pager->links('default', 'bootstrap5') ?></div>
     </div>
 </div>
 <?= $this->endSection() ?>

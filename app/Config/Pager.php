@@ -23,8 +23,10 @@ class Pager extends BaseConfig
     public array $templates = [
         'default_full'   => 'CodeIgniter\Pager\Views\default_full',
         'default_simple' => 'CodeIgniter\Pager\Views\default_simple',
-        'default_head'   => 'CodeIgniter\Pager\Views\default_head',
+        'bootstrap5'     => 'App\Views\Pager\bootstrap5',
     ];
+
+    public string $defaultView = 'bootstrap5';
 
     /**
      * --------------------------------------------------------------------------

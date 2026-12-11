@@ -3,7 +3,6 @@ namespace App\Controllers\Anggota;
 
 use App\Controllers\BaseController;
 use App\Libraries\DokuService;
-use App\Models\ActivityLogModel;
 use App\Models\AnggotaModel;
 use App\Models\PembayaranModel;
 use App\Models\TagihanModel;
@@ -92,12 +91,6 @@ class Pembayaran extends BaseController
                 $result['qr_string'] ?? null
             );
 
-            (new ActivityLogModel())->catat(
-                'anggota', $idAnggota, session()->get('anggota_nama'),
-                'create_pembayaran',
-                "Buat pembayaran DOKU {$orderId} nominal " . rupiah($nominal)
-            );
-
             return redirect()->to('/anggota/pembayaran/status/' . $orderId);
 
         } catch (\Throwable $e) {
@@ -124,7 +117,7 @@ class Pembayaran extends BaseController
 
     /**
      * Endpoint polling: cek ulang status terbaru dari DB.
-     * (Webhook DOKU yang update DB — bukan polling ini.)
+     * Jika masih pending, tanyakan ke DOKU secara langsung (fallback webhook).
      */
     public function check(string $orderId)
     {
@@ -133,6 +126,39 @@ class Pembayaran extends BaseController
 
         if (!$payment) {
             return $this->response->setStatusCode(404)->setJSON(['status' => 'not_found']);
+        }
+
+        // LOGIKA POLLING FALLBACK KE DOKU
+        if ($payment['status'] === 'pending') {
+            try {
+                $service = new DokuService();
+                $res = $service->queryStatus($payment['doku_invoice_number'] ?: $orderId);
+
+                $st = strtoupper((string) (
+                    $res['transaction']['status']
+                    ?? $res['order']['status']
+                    ?? $res['status']
+                    ?? $res['response']['transaction']['status']
+                    ?? ''
+                ));
+
+                if (in_array($st, ['SUCCESS', 'SETTLEMENT', 'CAPTURE', 'PAID'], true)) {
+                    // Memanggil markSuccess akan otomatis mengirim WA (jika di-set di model)
+                    $this->pembayaranModel->markSuccess($orderId, [
+                        'transaction_id' => $res['transaction']['id'] ?? null,
+                        'payment_type'   => 'QRIS',
+                    ]);
+                } elseif (in_array($st, ['FAILED', 'CANCEL', 'CANCELLED', 'DENY'], true)) {
+                    $this->pembayaranModel->markFailed($orderId, 'failed');
+                } elseif ($st === 'EXPIRED') {
+                    $this->pembayaranModel->markFailed($orderId, 'expired');
+                }
+
+                // Ambil ulang data setelah update
+                $payment = $this->pembayaranModel->findByOrderId($orderId);
+            } catch (\Throwable $e) {
+                log_message('error', 'DOKU query error: ' . $e->getMessage());
+            }
         }
 
         return $this->response->setJSON([

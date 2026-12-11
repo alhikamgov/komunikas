@@ -9,19 +9,19 @@ class AnggotaModel extends Model
     protected $allowedFields = ['id_anggota','nama','tanggal_lahir','no_wa','email','alamat','status'];
     protected $useTimestamps = true;
 
-    public function searchPaginate(string $keyword = '', string $status = '', int $perPage = 15)
+    public function searchPaginate(string $keyword = '', string $status = '', int $perPage = 10)
     {
         if ($keyword !== '') {
             $this->groupStart()
                  ->like('nama', $keyword)
                  ->orLike('id_anggota', $keyword)
-                 ->orLike('no_wa', $keyword)
                  ->groupEnd();
         }
         if ($status !== '') {
             $this->where('status', $status);
         }
-        $this->orderBy('nama', 'ASC');
+        // URUTKAN BERDASARKAN ID_ANGGOTA
+        $this->orderBy('id_anggota', 'ASC');
         return $this->paginate($perPage);
     }
 

@@ -31,7 +31,7 @@ $paymentUrl = $payment['payment_url'] ?? '';
                 <?php elseif ($paymentUrl !== ''): ?>
                     <div class="alert alert-info mb-3" style="font-size:13px;">
                         <i class="bi bi-info-circle"></i>
-                        Klik tombol di bawah untuk membuka halaman pembayaran DOKU, lalu scan QRIS di sana.
+                        Klik tombol di bawah untuk membuka halaman pembayaran.
                     </div>
                     <a href="<?= esc($paymentUrl) ?>" target="_blank"
                        class="btn btn-primary btn-lg w-100 mb-2">

@@ -5,19 +5,16 @@ use App\Controllers\BaseController;
 use App\Models\AnggotaModel;
 use App\Models\TagihanModel;
 use App\Models\PembayaranModel;
-use App\Models\ActivityLogModel;
 
 class Tagihan extends BaseController
 {
     protected TagihanModel $tagihanModel;
     protected AnggotaModel $anggotaModel;
-    protected ActivityLogModel $log;
 
     public function __construct()
     {
         $this->tagihanModel = new TagihanModel();
         $this->anggotaModel = new AnggotaModel();
-        $this->log          = new ActivityLogModel();
     }
 
     public function index()
@@ -74,9 +71,6 @@ class Tagihan extends BaseController
 
         $this->tagihanModel->insert($data);
 
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'create_tagihan', "Buat tagihan {$data['order_id']}: {$data['judul']}");
-
         return redirect()->to('/bendahara/tagihan')->with('success', 'Tagihan berhasil dibuat.');
     }
 
@@ -127,9 +121,6 @@ class Tagihan extends BaseController
             $created++;
         }
         $db->transComplete();
-
-        $this->log->catat('bendahara', $bendaharaId, session()->get('bendahara_nama'),
-            'create_tagihan_massal', "Buat {$created} tagihan massal: {$judul}");
 
         return redirect()->to('/bendahara/tagihan')->with('success',
             "Berhasil membuat {$created} tagihan." . ($skipped ? " ({$skipped} baris dilewati karena nominal 0)" : ''));
@@ -182,9 +173,6 @@ class Tagihan extends BaseController
             'status'      => $status,
         ]);
 
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'update_tagihan', "Edit tagihan {$tagihan['order_id']}");
-
         return redirect()->to('/bendahara/tagihan')->with('success', 'Tagihan berhasil diperbarui.');
     }
 
@@ -198,8 +186,6 @@ class Tagihan extends BaseController
         }
 
         $this->tagihanModel->delete($id);
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'delete_tagihan', "Hapus tagihan {$tagihan['order_id']}");
 
         return redirect()->to('/bendahara/tagihan')->with('success', 'Tagihan berhasil dihapus.');
     }

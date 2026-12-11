@@ -98,6 +98,7 @@ class PembayaranModel extends Model
         }
 
         $this->db->transComplete();
+        $this->kirimNotifikasiWa($orderId);
     }
 
     public function markFailed(string $orderId, string $status, array $data = []): void
@@ -139,5 +140,81 @@ class PembayaranModel extends Model
         if ($status !== '') $this->where('pembayaran.status', $status);
         $this->orderBy('pembayaran.created_at', 'DESC')->orderBy('pembayaran.id', 'DESC');
         return $this->paginate($perPage);
+    }
+
+    public function kirimNotifikasiWa(string $orderId): void
+    {
+        $payment = $this->where('order_id', $orderId)->first();
+        if (!$payment) return;
+
+        $anggota = (new AnggotaModel())->find($payment['id_anggota']);
+        $tagihan = (new TagihanModel())->find($payment['id_tagihan']);
+
+        if (!$anggota || !$tagihan) return;
+
+        $waService = new \App\Libraries\WaService();
+        $settingModel = new \App\Models\PengaturanModel();
+        $notifModel = new \App\Models\NotifikasiModel();
+
+        $statusTeks = ($tagihan['status'] === 'paid' ? 'Lunas' : 'Sebagian');
+
+        // ==========================================
+        // 1. Notifikasi untuk Anggota
+        // ==========================================
+        if (!empty($anggota['no_wa'])) {
+            $pesanAnggota = "Halo *{$anggota['nama']}*,\n\n"
+                          . "Pembayaran Anda telah *BERHASIL*.\n"
+                          . "Tagihan: {$tagihan['judul']}\n"
+                          . "Nominal: " . rupiah($payment['nominal']) . "\n"
+                          . "Status Tagihan: {$statusTeks}\n\n"
+                          . "Terima kasih atas pembayaran Anda.";
+
+            $result = $waService->send($anggota['no_wa'], $pesanAnggota);
+
+            $notifModel->insert([
+                'id_anggota'   => $payment['id_anggota'],
+                'tipe'         => 'pembayaran_sukses_anggota',
+                'no_tujuan'    => $anggota['no_wa'],
+                'pesan'        => $pesanAnggota,
+                'status_kirim' => $result['status'] ? 'sent' : 'failed',
+                'response'     => $result['response'],
+                'created_at'   => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        // ==========================================
+        // 2. Notifikasi untuk Bendahara & Ketua
+        // ==========================================
+        $waBendahara = $settingModel->getVal('wa_bendahara');
+        $waKetua     = $settingModel->getVal('wa_ketua');
+
+        $pesanAdmin = "Halo Pengurus,\n\n"
+                    . "Telah masuk pembayaran kas:\n"
+                    . "Anggota: *{$anggota['nama']}* ({$anggota['id_anggota']})\n"
+                    . "Tagihan: {$tagihan['judul']}\n"
+                    . "Nominal: *" . rupiah($payment['nominal']) . "*\n"
+                    . "Status Tagihan: {$statusTeks}\n"
+                    . "Waktu: " . date('d/m/Y H:i') . "\n\n"
+                    . "Pesan otomatis dari KomuniKas.";
+
+        // Gabungkan target, lalu saring yang kosong
+        $targets = array_filter([
+            'bendahara' => $waBendahara,
+            'ketua'     => $waKetua
+        ]);
+
+        foreach ($targets as $role => $target) {
+            $result = $waService->send($target, $pesanAdmin);
+            
+            $notifModel->insert([
+                'id_anggota'   => null, // Null karena ini log untuk admin
+                'tipe'         => 'pembayaran_sukses_admin',
+                'no_tujuan'    => $target,
+                'pesan'        => $pesanAdmin,
+                'status_kirim' => $result['status'] ? 'sent' : 'failed',
+                'response'     => $result['response'],
+                'created_at'   => date('Y-m-d H:i:s'),
+            ]);
+        }
     }
 }

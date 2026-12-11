@@ -4,17 +4,14 @@ namespace App\Controllers\Bendahara;
 use App\Controllers\BaseController;
 use App\Models\AnggotaModel;
 use App\Models\TagihanModel;
-use App\Models\ActivityLogModel;
 
 class Anggota extends BaseController
 {
     protected AnggotaModel $anggotaModel;
-    protected ActivityLogModel $log;
 
     public function __construct()
     {
         $this->anggotaModel = new AnggotaModel();
-        $this->log          = new ActivityLogModel();
     }
 
     public function index()
@@ -42,16 +39,19 @@ class Anggota extends BaseController
 
     public function store()
     {
-        $rules = $this->rules(null);
+        $rules = $this->rules();
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
         $data = $this->collectForm();
-        $this->anggotaModel->insert($data);
+        
+        // Cek Manual: Pastikan ID Anggota belum dipakai
+        if ($this->anggotaModel->findByKode($data['id_anggota'])) {
+            return redirect()->back()->withInput()->with('errors', ['id_anggota' => 'ID Anggota sudah digunakan.']);
+        }
 
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'create_anggota', "Tambah anggota: {$data['nama']} ({$data['id_anggota']})");
+        $this->anggotaModel->insert($data);
 
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil ditambahkan.');
     }
@@ -72,16 +72,22 @@ class Anggota extends BaseController
         $anggota = $this->anggotaModel->find($id);
         if (!$anggota) return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
 
-        $rules = $this->rules($id);
+        $rules = $this->rules();
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
         $data = $this->collectForm();
-        $this->anggotaModel->update($id, $data);
 
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'update_anggota', "Edit anggota: {$data['nama']} ({$data['id_anggota']})");
+        // Cek Manual: Pastikan ID Anggota belum dipakai oleh ORANG LAIN
+        $existing = $this->anggotaModel->where('id_anggota', $data['id_anggota'])
+                                       ->where('id !=', $id)
+                                       ->first();
+        if ($existing) {
+            return redirect()->back()->withInput()->with('errors', ['id_anggota' => 'ID Anggota sudah digunakan oleh anggota lain.']);
+        }
+
+        $this->anggotaModel->update($id, $data);
 
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil diperbarui.');
     }
@@ -98,13 +104,10 @@ class Anggota extends BaseController
         }
 
         $this->anggotaModel->delete($id);
-        $this->log->catat('bendahara', session()->get('bendahara_id'), session()->get('bendahara_nama'),
-            'delete_anggota', "Hapus anggota: {$anggota['nama']} ({$anggota['id_anggota']})");
 
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil dihapus.');
     }
 
-    // ⬇️ Detail pakai KODE anggota (string), bukan ID numerik
     public function detail(string $idAnggota)
     {
         $anggota = $this->anggotaModel->findByKode($idAnggota);
@@ -146,7 +149,6 @@ class Anggota extends BaseController
         }
 
         $handle = fopen($file->getTempName(), 'r');
-        // Deteksi delimiter (koma atau titik koma)
         $firstLine = fgets($handle);
         rewind($handle);
         $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
@@ -160,7 +162,6 @@ class Anggota extends BaseController
 
         while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
             $rowNum++;
-            // Skip baris kosong
             if (count($row) === 1 && trim((string) ($row[0] ?? '')) === '') continue;
 
             if (count($row) < 3) {
@@ -176,7 +177,6 @@ class Anggota extends BaseController
             $email     = trim((string) ($row[4] ?? ''));
             $alamat    = trim((string) ($row[5] ?? ''));
 
-            // --- Validasi ID ---
             if (!preg_match('/^\d{8,16}$/', $idAnggota)) {
                 $gagal++;
                 $errors[] = "Baris {$rowNum}: ID '{$idAnggota}' harus 8-16 digit angka";
@@ -188,14 +188,12 @@ class Anggota extends BaseController
                 continue;
             }
 
-            // --- Validasi Nama ---
             if ($nama === '' || mb_strlen($nama) < 2) {
                 $gagal++;
                 $errors[] = "Baris {$rowNum}: nama minimal 2 karakter";
                 continue;
             }
 
-            // --- Normalisasi & validasi tanggal ---
             $tglLahir = $this->normalizeDate($tglRaw);
             if ($tglLahir === null) {
                 $gagal++;
@@ -203,7 +201,6 @@ class Anggota extends BaseController
                 continue;
             }
 
-            // --- Normalisasi & validasi WA (opsional) ---
             $noWa = null;
             if ($waRaw !== '') {
                 $noWa = $this->normalizePhone($waRaw);
@@ -214,7 +211,6 @@ class Anggota extends BaseController
                 }
             }
 
-            // --- Email opsional ---
             if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $gagal++;
                 $errors[] = "Baris {$rowNum}: email '{$email}' tidak valid";
@@ -242,16 +238,11 @@ class Anggota extends BaseController
         return redirect()->to('/bendahara/anggota')->with('success', $msg);
     }
 
-    /**
-     * Normalisasi tanggal ke format Y-m-d.
-     * Mendukung: Y-m-d, d/m/Y, d-m-Y, Y/m/d, d.m.Y, YYYYMMDD, DDMMYYYY, Excel serial.
-     */
     protected function normalizeDate(string $d): ?string
     {
         $d = trim($d);
         if ($d === '') return null;
 
-        // Format 8 digit tanpa separator (YYYYMMDD atau DDMMYYYY)
         if (preg_match('/^\d{8}$/', $d)) {
             $y1 = (int) substr($d, 0, 4);
             $y2 = (int) substr($d, 4, 4);
@@ -266,7 +257,6 @@ class Anggota extends BaseController
             }
         }
 
-        // Format umum dengan separator
         foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'Y/m/d', 'd.m.Y'] as $fmt) {
             $dt = \DateTime::createFromFormat($fmt, $d);
             if ($dt && $dt->format($fmt) === $d) {
@@ -274,7 +264,6 @@ class Anggota extends BaseController
             }
         }
 
-        // Excel serial date (contoh: 35065 = 1995-12-28)
         if (preg_match('/^\d{1,5}$/', $d)) {
             $serial = (int) $d;
             if ($serial > 1) {
@@ -286,10 +275,6 @@ class Anggota extends BaseController
         return null;
     }
 
-    /**
-     * Normalisasi no WA ke format 62xxx.
-     * Mendukung: 08xxx, 8xxx, 628xxx, +628xxx, dengan/tanpa spasi/tanda hubung.
-     */
     protected function normalizePhone(string $phone): ?string
     {
         $digits = preg_replace('/\D/', '', $phone);
@@ -301,7 +286,6 @@ class Anggota extends BaseController
             $digits = '62' . $digits;
         }
 
-        // 62 + 8-13 digit = total 10-15 digit
         if (!preg_match('/^62\d{8,13}$/', $digits)) return null;
 
         return $digits;
@@ -320,14 +304,11 @@ class Anggota extends BaseController
         ];
     }
 
-    protected function rules(?int $id = null): array
+    protected function rules(): array
     {
-        $unique = $id === null
-            ? 'is_unique[anggota.id_anggota]'
-            : "is_unique[anggota.id_anggota,id,{$id}]";
-
+        // Hapus is_unique dari sini, kita cek manual di method store() & update()
         return [
-            'id_anggota'    => ['label' => 'ID Anggota', 'rules' => "required|min_length[8]|max_length[16]|{$unique}"],
+            'id_anggota'    => ['label' => 'ID Anggota', 'rules' => 'required|min_length[8]|max_length[16]|numeric'],
             'nama'          => ['label' => 'Nama',       'rules' => 'required|min_length[2]|max_length[100]'],
             'tanggal_lahir' => ['label' => 'Tgl Lahir',  'rules' => 'required|valid_date[Y-m-d]'],
             'no_wa'         => ['label' => 'No. WA',     'rules' => 'permit_empty|max_length[20]'],

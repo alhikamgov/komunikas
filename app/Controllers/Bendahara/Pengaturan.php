@@ -2,18 +2,14 @@
 namespace App\Controllers\Bendahara;
 
 use App\Controllers\BaseController;
-use App\Models\ActivityLogModel;
 use App\Models\PengaturanModel;
 
 class Pengaturan extends BaseController
 {
     protected PengaturanModel $model;
-    protected ActivityLogModel $log;
-
     public function __construct()
     {
         $this->model = new PengaturanModel();
-        $this->log   = new ActivityLogModel();
     }
 
     public function index()
@@ -29,7 +25,7 @@ class Pengaturan extends BaseController
         // ---------- Field teks ----------
         $fields = [
             'nama_organisasi', 'deskripsi', 'kontak', 'alamat',
-            'wa_bendahara',
+            'wa_bendahara', 'wa_ketua', 'nama_bendahara', 'nama_ketua',
             'doku_client_id', 'doku_secret', 'fonnte_token',
             'tema_primary', 'tema_primary_dark', 'tema_secondary',
         ];
@@ -80,15 +76,6 @@ class Pengaturan extends BaseController
 
             $this->model->setVal('logo', 'uploads/logo/' . $newName);
         }
-
-        // ---------- Audit ----------
-        $this->log->catat(
-            'bendahara',
-            (int) session()->get('bendahara_id'),
-            (string) session()->get('bendahara_nama'),
-            'update_pengaturan',
-            'Memperbarui pengaturan sistem'
-        );
 
         return redirect()->to('/bendahara/pengaturan')
             ->with('success', 'Pengaturan berhasil disimpan.');

@@ -3,18 +3,13 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
-// ---------- PUBLIK ----------
-$routes->get('/',                 'Home::index');
-$routes->post('cek-tagihan',      'Home::cekTagihan');
-$routes->get('cek-tagihan',       'Home::hasilCek');
-$routes->get('cek-tagihan/reset', 'Home::resetCek');
+// ---------- ROOT REDIRECT ----------
+$routes->get('/', function() { return redirect()->to('/anggota/login'); });
 
 // ---------- AUTH PENGURUS ----------
 $routes->get('/login',  'Auth::login');
 $routes->post('/login', 'Auth::attempt');
 $routes->get('/logout', 'Auth::logout');
-$routes->get('/ketua/login',  function() { return redirect()->to('/login'); });
-$routes->get('/ketua/logout', 'Auth::logout');
 
 // ---------- AUTH ANGGOTA ----------
 $routes->get('/anggota/login',  'AuthAnggota::login');
@@ -70,8 +65,6 @@ $routes->group('ketua', ['filter' => 'authKetua'], function($routes) {
     $routes->get('tagihan',                   'Ketua\Tagihan::index');
     $routes->get('tagihan/detail/(:num)',     'Ketua\Tagihan::detail/$1');
     $routes->get('laporan',                   'Ketua\Laporan::index');
-    $routes->get('log',                       'Ketua\LogAktivitas::index');
-    $routes->post('log/bersihkan',            'Ketua\LogAktivitas::bersihkan');
 });
 
 // ---------- ANGGOTA ----------

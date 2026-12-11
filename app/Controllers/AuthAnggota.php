@@ -3,7 +3,6 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\AnggotaModel;
 use App\Models\LoginAttemptModel;
-use App\Models\ActivityLogModel;
 
 class AuthAnggota extends BaseController
 {
@@ -43,25 +42,11 @@ class AuthAnggota extends BaseController
             'anggota_nama'  => $anggota['nama'],
             'anggota_no_wa' => $anggota['no_wa'],
         ]);
-
-        (new ActivityLogModel())->catat(
-            'anggota', $anggota['id'], $anggota['nama'],
-            'login', 'Login anggota', $ip
-        );
-
         return redirect()->to('/anggota/dashboard');
     }
 
     public function logout()
     {
-        $id   = session()->get('anggota_id');
-        $nama = session()->get('anggota_nama');
-        if ($id) {
-            (new ActivityLogModel())->catat(
-                'anggota', $id, $nama,
-                'logout', 'Logout anggota', $this->request->getIPAddress()
-            );
-        }
         session()->destroy();
         return redirect()->to('/anggota/login')->with('success', 'Anda telah logout.');
     }

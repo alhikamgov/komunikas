@@ -2,7 +2,6 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\ActivityLogModel;
 use App\Models\LoginAttemptModel;
 use App\Models\UserModel;
 
@@ -49,10 +48,6 @@ class Auth extends BaseController
                 'bendahara_nama'  => $user['nama'],
                 'bendahara_email' => $user['email'],
             ]);
-            (new ActivityLogModel())->catat(
-                'bendahara', (int) $user['id'], $user['nama'],
-                'login', 'Login bendahara', $ip
-            );
             return redirect()->to('/bendahara/dashboard');
         }
 
@@ -62,29 +57,11 @@ class Auth extends BaseController
             'ketua_nama'  => $user['nama'],
             'ketua_email' => $user['email'],
         ]);
-        (new ActivityLogModel())->catat(
-            'ketua', (int) $user['id'], $user['nama'],
-            'login', 'Login ketua (pengawas)', $ip
-        );
         return redirect()->to('/ketua/dashboard');
     }
 
     public function logout()
     {
-        $log = new ActivityLogModel();
-        $ip  = $this->request->getIPAddress();
-
-        $bendaharaId = session()->get('bendahara_id');
-        $ketuaId     = session()->get('ketua_id');
-
-        if ($bendaharaId) {
-            $log->catat('bendahara', (int) $bendaharaId, session()->get('bendahara_nama'),
-                'logout', 'Logout bendahara', $ip);
-        } elseif ($ketuaId) {
-            $log->catat('ketua', (int) $ketuaId, session()->get('ketua_nama'),
-                'logout', 'Logout ketua', $ip);
-        }
-
         session()->destroy();
         return redirect()->to('/login')->with('success', 'Anda telah logout.');
     }

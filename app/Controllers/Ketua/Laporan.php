@@ -15,9 +15,18 @@ class Laporan extends BaseController
 
     public function index()
     {
+        $tahun   = (int) ($this->request->getGet('tahun') ?: date('Y'));
+        $tglFrom = (string) ($this->request->getGet('tgl_from') ?: date('Y-01-01'));
+        $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
+
         return view('bendahara/laporan/index', [
-            'title'    => 'Laporan',
-            'readonly' => true,
+            'title'       => 'Laporan',
+            'tahun'       => $tahun,
+            'rekap'       => $this->laporanModel->rekapBulanan($tahun),
+            'tglFrom'     => $tglFrom,
+            'tglTo'       => $tglTo,
+            'dataAnggota' => $this->laporanModel->rekapPerAnggota($tglFrom, $tglTo),
+            'readonly'    => true, // Ketua hanya bisa lihat, tidak bisa export
         ]);
     }
 }

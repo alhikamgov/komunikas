@@ -8,8 +8,8 @@ if (!function_exists('rupiah')) {
 if (!function_exists('status_badge')) {
     function status_badge(string $status): string {
         $map = [
-            'unpaid'  => ['Belum Bayar', '#F2B134'],
-            'partial' => ['Sebagian',    '#5B8A72'],
+            'unpaid'  => ['Belum Bayar', '#6B7F72'],
+            'partial' => ['Sebagian',    '#F2B134'],
             'paid'    => ['Lunas',       '#4CAF7D'],
             'overdue' => ['Jatuh Tempo',     '#E5766E'],
         ];
