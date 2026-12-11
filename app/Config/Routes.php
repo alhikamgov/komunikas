@@ -4,7 +4,9 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 
 // ---------- ROOT REDIRECT ----------
-$routes->get('/', function() { return redirect()->to('/anggota/login'); });
+$routes->get('/', function() { 
+    return redirect()->to('/anggota/login'); 
+});
 
 // ---------- AUTH PENGURUS ----------
 $routes->get('/login',  'Auth::login');

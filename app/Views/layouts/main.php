@@ -28,6 +28,9 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/theme.css') ?>" rel="stylesheet">
+    <link rel="manifest" href="<?= base_url('manifest.json') ?>">
+    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('assets/img/icon-192.png') ?>">
     <style>
         :root {
             --primary: <?= esc($themePrimary) ?>;
@@ -37,6 +40,10 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     </style>
 </head>
 <body>
+    <button id="pwa-install-btn" class="btn btn-primary shadow-lg d-none" 
+        style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; border-radius: 30px; padding: 10px 20px;">
+        <i class="bi bi-download"></i> Install Aplikasi
+    </button>
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
         <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">
@@ -132,6 +139,56 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         a.addEventListener('click', () => {
             if (window.innerWidth <= 768) closeSidebar();
         });
+    });
+</script>
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('<?= base_url('sw.js') ?>')
+                .then(function(registration) {
+                    console.log('ServiceWorker registered:', registration);
+                })
+                .catch(function(error) {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+        });
+    }
+    
+    // Logika PWA Install Prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('pwa-install-btn');
+
+    // 1. Tangkap event 'beforeinstallprompt'
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // Mencegah browser menampilkan prompt default (bawaan)
+        e.preventDefault();
+        // Simpan event agar bisa dipicu nanti
+        deferredPrompt = e;
+        // Tampilkan tombol install kustom kita
+        if(installBtn) installBtn.classList.remove('d-none');
+    });
+
+    // 2. Aksi ketika tombol install diklik
+    if(installBtn) {
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                // Tampilkan prompt install bawaan browser
+                deferredPrompt.prompt();
+                // Tunggu respon user (menerima/menolak)
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to install prompt: ${outcome}`);
+                
+                // Sembunyikan tombol karena prompt sudah dipicu
+                deferredPrompt = null;
+                installBtn.classList.add('d-none');
+            }
+        });
+    }
+
+    // 3. Sembunyikan tombol jika aplikasi sudah terinstall
+    window.addEventListener('appinstalled', () => {
+        if(installBtn) installBtn.classList.add('d-none');
+        console.log('PWA was installed');
     });
 </script>
 </body>

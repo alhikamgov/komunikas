@@ -95,11 +95,9 @@
                 </table>
             </div>
             
-            <!-- Pagination -->
             <div class="p-3 border-top d-flex justify-content-end">
-                <?= $pager->links() ?>
+                <?= $pager->links('pembayaran', 'bootstrap5') ?>
             </div>
-            
         <?php endif; ?>
     </div>
 </div>
