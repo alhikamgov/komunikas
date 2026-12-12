@@ -4,8 +4,9 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 
 // ---------- ROOT REDIRECT ----------
+$routes->get('manifest.json', 'Manifest::index');
 $routes->get('/', function() { 
-    return redirect()->to('/anggota/login'); 
+    return redirect()->to('/anggota/login');
 });
 
 // ---------- AUTH PENGURUS ----------
@@ -29,8 +30,8 @@ $routes->group('bendahara', ['filter' => 'authBendahara'], function($routes) {
     $routes->get('anggota',                   'Bendahara\Anggota::index');
     $routes->get('anggota/create',            'Bendahara\Anggota::create');
     $routes->post('anggota/store',            'Bendahara\Anggota::store');
-    $routes->get('anggota/edit/(:num)',       'Bendahara\Anggota::edit/$1');
-    $routes->post('anggota/update/(:num)',    'Bendahara\Anggota::update/$1');
+    $routes->get('anggota/edit/(:segment)',       'Bendahara\Anggota::edit/$1');
+    $routes->post('anggota/update/(:segment)',    'Bendahara\Anggota::update/$1');
     $routes->post('anggota/delete/(:num)',    'Bendahara\Anggota::delete/$1');
     $routes->get('anggota/detail/(:segment)', 'Bendahara\Anggota::detail/$1');
     $routes->get('anggota/import',            'Bendahara\Anggota::importForm');
@@ -53,6 +54,7 @@ $routes->group('bendahara', ['filter' => 'authBendahara'], function($routes) {
     $routes->get('laporan/bulanan/excel', 'Bendahara\Laporan::exportBulananExcel');
     $routes->get('laporan/anggota/pdf',   'Bendahara\Laporan::exportAnggotaPdf');
     $routes->get('laporan/anggota/excel', 'Bendahara\Laporan::exportAnggotaExcel');
+    $routes->get('riwayat-bayar', 'Bendahara\RiwayatBayar::index');
 
     // Pengaturan
     $routes->get('pengaturan',  'Bendahara\Pengaturan::index');
@@ -67,6 +69,7 @@ $routes->group('ketua', ['filter' => 'authKetua'], function($routes) {
     $routes->get('tagihan',                   'Ketua\Tagihan::index');
     $routes->get('tagihan/detail/(:num)',     'Ketua\Tagihan::detail/$1');
     $routes->get('laporan',                   'Ketua\Laporan::index');
+    $routes->get('riwayat-bayar', 'Ketua\RiwayatBayar::index');
 });
 
 // ---------- ANGGOTA ----------

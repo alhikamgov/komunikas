@@ -3,14 +3,13 @@
 <?= $this->section('content') ?>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="bi bi-people"></i> Daftar Anggota</span>
         <?php if (!$readonly): ?>
             <div class="d-flex gap-2">
                 <a href="<?= base_url('bendahara/anggota/import') ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-upload"></i> Import
                 </a>
                 <a href="<?= base_url('bendahara/anggota/create') ?>" class="btn btn-sm btn-primary">
-                    <i class="bi bi-plus-lg"></i> Tambah
+                    <i class="bi bi-plus-lg"></i> Tambah Anggota
                 </a>
             </div>
         <?php endif; ?>
@@ -65,18 +64,20 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
-                                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/anggota/detail/' . $a['id_anggota']) ?>"
-                                   class="btn btn-sm btn-outline-secondary" title="Detail">
+                                <?php 
+                                // Tentukan prefix URL berdasarkan role
+                                $prefix = $readonly ? 'ketua' : 'bendahara'; 
+                                ?>
+                                
+                                <a href="<?= base_url($prefix . '/anggota/detail/' . $a['id_anggota']) ?>" class="btn btn-sm btn-outline-secondary" title="Detail">
                                     <i class="bi bi-eye"></i>
                                 </a>
                                 <?php if (!$readonly): ?>
-                                    <a href="<?= base_url('bendahara/anggota/edit/' . $a['id']) ?>"
-                                       class="btn btn-sm btn-outline-secondary" title="Edit">
+                                    <a href="<?= base_url('bendahara/anggota/edit/' . $a['id_anggota']) ?>" class="btn btn-sm btn-outline-secondary" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <form action="<?= base_url('bendahara/anggota/delete/' . $a['id']) ?>"
-                                          method="post" class="d-inline"
-                                          onsubmit="return confirm('Hapus anggota <?= esc($a['nama']) ?>?')">
+                                    <form action="<?= base_url('bendahara/anggota/delete/' . $a['id']) ?>" method="post" class="d-inline"
+                                        onsubmit="return confirm('Hapus anggota <?= esc($a['nama']) ?>?')">
                                         <?= csrf_field() ?>
                                         <button class="btn btn-sm btn-outline-secondary" title="Hapus" style="color:#E5766E;">
                                             <i class="bi bi-trash"></i>

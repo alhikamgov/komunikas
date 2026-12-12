@@ -94,9 +94,8 @@
                     </tbody>
                 </table>
             </div>
-            
             <div class="p-3 border-top d-flex justify-content-end">
-                <?= $pager->links('pembayaran', 'bootstrap5') ?>
+                <?= $pager->links('default', 'bootstrap5') ?>
             </div>
         <?php endif; ?>
     </div>

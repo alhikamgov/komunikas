@@ -3,14 +3,13 @@
 <?= $this->section('content') ?>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="bi bi-receipt"></i> Daftar Tagihan</span>
         <?php if (!$readonly): ?>
             <div class="d-flex gap-2">
                 <a href="<?= base_url('bendahara/tagihan/massal') ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-people"></i> Massal
                 </a>
                 <a href="<?= base_url('bendahara/tagihan/create') ?>" class="btn btn-sm btn-primary">
-                    <i class="bi bi-plus-lg"></i> Tambah
+                    <i class="bi bi-plus-lg"></i> Buat Tagihan
                 </a>
             </div>
         <?php endif; ?>

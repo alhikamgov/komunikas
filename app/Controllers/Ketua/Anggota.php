@@ -14,7 +14,7 @@ class Anggota extends BaseController
         $model   = new AnggotaModel();
 
         return view('bendahara/anggota/index', [
-            'title'    => 'Daftar Anggota',
+            'title'    => 'Semua Anggota',
             'keyword'  => $keyword,
             'status'   => $status,
             'anggota'  => $model->searchPaginate($keyword, $status, 10),

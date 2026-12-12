@@ -20,7 +20,7 @@ class Anggota extends BaseController
         $status  = (string) $this->request->getGet('status');
 
         return view('bendahara/anggota/index', [
-            'title'    => 'Daftar Anggota',
+            'title'    => 'Kelola Anggota',
             'keyword'  => $keyword,
             'status'   => $status,
             // Paginate 10 data, urutkan berdasarkan ID Anggota (diatur di Model)
@@ -61,9 +61,10 @@ class Anggota extends BaseController
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil ditambahkan.');
     }
 
-    public function edit(int $id)
+    public function edit(string $idAnggota)
     {
-        $anggota = $this->anggotaModel->find($id);
+        // Cari berdasarkan ID Anggota (string), bukan ID database
+        $anggota = $this->anggotaModel->findByKode($idAnggota);
         if (!$anggota) return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
 
         return view('bendahara/anggota/form', [
@@ -72,9 +73,10 @@ class Anggota extends BaseController
         ]);
     }
 
-    public function update(int $id)
+    public function update(string $idAnggota)
     {
-        $anggota = $this->anggotaModel->find($id);
+        // Cari data lama berdasarkan ID Anggota
+        $anggota = $this->anggotaModel->findByKode($idAnggota);
         if (!$anggota) return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
 
         $rules = $this->rules();
@@ -84,9 +86,9 @@ class Anggota extends BaseController
 
         $data = $this->collectForm();
 
-        // Cek Manual: Pastikan ID Anggota belum dipakai oleh ORANG LAIN
+        // Cek Manual: Pastikan ID Anggota baru belum dipakai oleh ORANG LAIN
         $existing = $this->anggotaModel->where('id_anggota', $data['id_anggota'])
-                                       ->where('id !=', $id)
+                                       ->where('id !=', $anggota['id']) // Gunakan ID numerik asli untuk pengecualian
                                        ->first();
         if ($existing) {
             return redirect()->back()->withInput()->with('errors', ['id_anggota' => 'ID Anggota sudah digunakan oleh anggota lain.']);
@@ -98,7 +100,8 @@ class Anggota extends BaseController
             $data['pin'] = password_hash((string)$pin, PASSWORD_BCRYPT);
         }
 
-        $this->anggotaModel->update($id, $data);
+        // Update berdasarkan ID numerik database
+        $this->anggotaModel->update($anggota['id'], $data);
 
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil diperbarui.');
     }
@@ -106,17 +109,26 @@ class Anggota extends BaseController
     public function delete(int $id)
     {
         $anggota = $this->anggotaModel->find($id);
-        if (!$anggota) return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
-
-        $countTagihan = (new TagihanModel())->where('id_anggota', $id)->countAllResults();
-        if ($countTagihan > 0) {
-            return redirect()->to('/bendahara/anggota')->with('error',
-                "Tidak dapat menghapus: anggota punya {$countTagihan} tagihan. Nonaktifkan saja.");
+        if (!$anggota) {
+            return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
         }
 
+        // Mulai Transaksi Database
+        $this->anggotaModel->db->transStart();
+        
+        // Hapus riwayat pembayaran terkait
+        $this->anggotaModel->db->table('pembayaran')->where('id_anggota', $id)->delete();
+        
+        // Hapus tagihan terkait
+        $this->anggotaModel->db->table('tagihan')->where('id_anggota', $id)->delete();
+        
+        // Hapus data anggota
         $this->anggotaModel->delete($id);
 
-        return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil dihapus.');
+        // Selesaikan Transaksi
+        $this->anggotaModel->db->transComplete();
+
+        return redirect()->to('/bendahara/anggota')->with('success', 'Anggota beserta seluruh riwayat tagihannya berhasil dihapus.');
     }
 
     public function detail(string $idAnggota)

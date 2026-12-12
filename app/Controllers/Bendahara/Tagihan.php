@@ -24,7 +24,7 @@ class Tagihan extends BaseController
         $periode = trim((string) $this->request->getGet('periode'));
 
         return view('bendahara/tagihan/index', [
-            'title'    => 'Daftar Tagihan',
+            'title'    => 'Kelola Tagihan',
             'keyword'  => $keyword,
             'status'   => $status,
             'periode'  => $periode,
@@ -37,7 +37,7 @@ class Tagihan extends BaseController
     public function create()
     {
         return view('bendahara/tagihan/form', [
-            'title'   => 'Tambah Tagihan (Single)',
+            'title'   => 'Buat Tagihan',
             'tagihan' => null,
             'anggota' => $this->anggotaModel->where('status', 'aktif')->orderBy('nama')->findAll(),
         ]);

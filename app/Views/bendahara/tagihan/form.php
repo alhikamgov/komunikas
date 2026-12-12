@@ -5,9 +5,6 @@
 <?php $prefillAnggota = (int) ($_GET['anggota'] ?? ($tagihan['id_anggota'] ?? 0)); ?>
 
 <div class="card">
-    <div class="card-header">
-        <i class="bi bi-receipt"></i> <?= $isEdit ? 'Edit' : 'Tambah' ?> Tagihan
-    </div>
     <div class="card-body">
         <form method="post"
               action="<?= base_url($isEdit ? 'bendahara/tagihan/update/' . $tagihan['id'] : 'bendahara/tagihan/store') ?>">
@@ -35,7 +32,7 @@
                             <option value="">— Pilih Anggota —</option>
                             <?php foreach ($anggota as $a): ?>
                                 <option value="<?= $a['id'] ?>"
-                                    <?= (int) old('id_anggota', $prefillAnggota) === (int) $a['id'] ? 'selected' : '' ?>>
+                                    <?= old('id_anggota') == $a['id'] ? 'selected' : '' ?>>
                                     <?= esc($a['id_anggota']) ?> — <?= esc($a['nama']) ?>
                                 </option>
                             <?php endforeach; ?>

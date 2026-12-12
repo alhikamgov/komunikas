@@ -23,12 +23,11 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? 'Dashboard') ?> — <?= esc($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/theme.css') ?>" rel="stylesheet">
-    <link rel="manifest" href="<?= base_url('manifest.json') ?>">
+    <link rel="manifest" href="<?= base_url('manifest.json') ?>?v=<?= time() ?>">
     <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/icon-192.png') ?>">
     <style>
@@ -67,22 +66,24 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         <ul class="sidebar-menu">
             <?php if ($isBendahara): ?>
                 <li><a href="<?= base_url('bendahara/dashboard') ?>" class="<?= $current === 'bendahara/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li><a href="<?= base_url('bendahara/anggota') ?>" class="<?= str_starts_with($current, 'bendahara/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Anggota</a></li>
-                <li><a href="<?= base_url('bendahara/tagihan') ?>" class="<?= str_starts_with($current, 'bendahara/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan</a></li>
-                <li><a href="<?= base_url('bendahara/laporan') ?>" class="<?= str_starts_with($current, 'bendahara/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                <li><a href="<?= base_url('bendahara/anggota') ?>" class="<?= str_starts_with($current, 'bendahara/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Kelola Anggota</a></li>
+                <li><a href="<?= base_url('bendahara/tagihan') ?>" class="<?= str_starts_with($current, 'bendahara/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Kelola Tagihan</a></li>
+                <li><a href="<?= base_url('bendahara/riwayat-bayar') ?>" class="<?= str_starts_with($current, 'bendahara/riwayat-bayar') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Riwayat Bayar</a></li>
+                <li><a href="<?= base_url('bendahara/laporan') ?>" class="<?= str_starts_with($current, 'bendahara/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Rekap Laporan</a></li>
                 <li><a href="<?= base_url('bendahara/pengaturan') ?>" class="<?= str_starts_with($current, 'bendahara/pengaturan') ? 'active' : '' ?>"><i class="bi bi-gear"></i> Pengaturan</a></li>
             <?php elseif ($isKetua): ?>
                 <li><a href="<?= base_url('ketua/dashboard') ?>" class="<?= $current === 'ketua/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li><a href="<?= base_url('ketua/anggota') ?>" class="<?= str_starts_with($current, 'ketua/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Anggota</a></li>
-                <li><a href="<?= base_url('ketua/tagihan') ?>" class="<?= str_starts_with($current, 'ketua/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Tagihan</a></li>
-                <li><a href="<?= base_url('ketua/laporan') ?>" class="<?= str_starts_with($current, 'ketua/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                <li><a href="<?= base_url('ketua/anggota') ?>" class="<?= str_starts_with($current, 'ketua/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Lihat Anggota</a></li>
+                <li><a href="<?= base_url('ketua/tagihan') ?>" class="<?= str_starts_with($current, 'ketua/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Lihat Tagihan</a></li>
+                <li><a href="<?= base_url('ketua/riwayat-bayar') ?>" class="<?= str_starts_with($current, 'ketua/riwayat-bayar') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Riwayat Bayar</a></li>
+                <li><a href="<?= base_url('ketua/laporan') ?>" class="<?= str_starts_with($current, 'ketua/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Rekap Laporan</a></li>
             <?php else: ?>
                 <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= str_starts_with($current, 'anggota/dashboard') || str_starts_with($current, 'anggota/tagihan') ? 'active' : '' ?>"><i class="bi bi-house"></i> Dashboard</a></li>
                 <li><a href="<?= base_url('anggota/ubah-pin') ?>" class="<?= str_starts_with($current, 'anggota/ubah-pin') ? 'active' : '' ?>"><i class="bi bi-shield-lock"></i> Ubah PIN</a></li>
             <?php endif; ?>
             <li class="mt-3">
                 <a href="<?= base_url($logoutUrl) ?>" style="color:#ffd3d3;">
-                    <i class="bi bi-box-arrow-right"></i> Logout
+                    <i class="bi bi-box-arrow-right"></i> Keluar
                 </a>
             </li>
         </ul>

@@ -15,7 +15,7 @@ class Tagihan extends BaseController
         $model   = new TagihanModel();
 
         return view('bendahara/tagihan/index', [
-            'title'    => 'Daftar Tagihan',
+            'title'    => 'Semua Tagihan',
             'keyword'  => $keyword,
             'status'   => $status,
             'periode'  => $periode,

@@ -53,13 +53,7 @@
 
 <div class="card mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-receipt"></i> Riwayat Tagihan</span>
-        <?php if (!$readonly): ?>
-            <a href="<?= base_url('bendahara/tagihan/create?anggota=' . $anggota['id']) ?>"
-               class="btn btn-sm btn-primary">
-                <i class="bi bi-plus-lg"></i> Buat Tagihan
-            </a>
-        <?php endif; ?>
+        <span><i class="bi bi-receipt"></i> Tagihan</span>
     </div>
     <div class="card-body p-0">
         <?php if (empty($tagihan)): ?>
@@ -109,7 +103,7 @@
         <i class="bi bi-arrow-left"></i> Kembali
     </a>
     <?php if (!$readonly): ?>
-        <a href="<?= base_url('bendahara/anggota/edit/' . $anggota['id']) ?>" class="btn btn-primary">
+        <a href="<?= base_url('bendahara/anggota/edit/' . $anggota['id_anggota']) ?>" class="btn btn-primary">
             <i class="bi bi-pencil"></i> Edit Anggota
         </a>
     <?php endif; ?>

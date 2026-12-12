@@ -20,7 +20,7 @@ class Laporan extends BaseController
         $tglTo   = (string) ($this->request->getGet('tgl_to')   ?: date('Y-m-d'));
 
         return view('bendahara/laporan/index', [
-            'title'       => 'Laporan',
+            'title'       => 'Rekap Laporan',
             'tahun'       => $tahun,
             'rekap'       => $this->laporanModel->rekapBulanan($tahun),
             'tglFrom'     => $tglFrom,

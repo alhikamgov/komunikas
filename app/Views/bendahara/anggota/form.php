@@ -4,12 +4,9 @@
 <?php $isEdit = $anggota !== null; ?>
 
 <div class="card">
-    <div class="card-header">
-        <i class="bi bi-person-plus"></i> <?= $isEdit ? 'Edit' : 'Tambah' ?> Anggota
-    </div>
     <div class="card-body">
 
-        <form method="post" action="<?= base_url($isEdit ? 'bendahara/anggota/update/' . $anggota['id'] : 'bendahara/anggota/store') ?>">
+        <form method="post" action="<?= base_url($isEdit ? 'bendahara/anggota/update/' . $anggota['id_anggota'] : 'bendahara/anggota/store') ?>">
             <?= csrf_field() ?>
 
             <div class="row g-3">

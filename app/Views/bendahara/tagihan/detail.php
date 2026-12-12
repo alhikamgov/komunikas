@@ -8,7 +8,6 @@
     <div class="col-md-8">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-receipt"></i> Detail Tagihan</span>
                 <?= status_badge($tagihan['status']) ?>
             </div>
             <div class="card-body">
@@ -82,40 +81,45 @@
     <div class="card-body p-0">
         <?php if (empty($pembayaran)): ?>
             <div class="p-4 text-center text-muted">
-                Belum ada pembayaran. Fitur pembayaran QRIS tersedia di <strong>Modul 3</strong>.
+                Belum ada pembayaran untuk tagihan ini.
             </div>
         <?php else: ?>
-            <table class="table mb-0">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Order Pembayaran</th>
-                        <th>Metode</th>
-                        <th class="text-end">Nominal</th>
-                        <th class="text-center">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($pembayaran as $p): ?>
-                    <tr>
-                        <td><?= $p['paid_at'] ? date('d M Y H:i', strtotime($p['paid_at'])) : date('d M Y H:i', strtotime($p['created_at'])) ?></td>
-                        <td><code style="font-size:11px"><?= esc($p['order_id']) ?></code></td>
-                        <td><span class="badge-soft"><?= strtoupper($p['metode']) ?></span></td>
-                        <td class="text-end"><?= rupiah($p['nominal']) ?></td>
-                        <td class="text-center">
-                            <?php
-                            $warna = ['success' => '#4CAF7D', 'pending' => '#F2B134', 'failed' => '#E5766E', 'expired' => '#999'][$p['status']] ?? '#999';
-                            $label = ['success' => 'Sukses', 'pending' => 'Menunggu', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa'][$p['status']] ?? $p['status'];
-                            ?>
-                            <span class="badge-status" style="background:<?= $warna ?>20;color:<?= $warna ?>;"><?= $label ?></span>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle text-nowrap">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Order ID Pembayaran</th>
+                            <th>Metode</th>
+                            <th class="text-end">Nominal</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($pembayaran as $p): ?>
+                        <tr>
+                            <td><?= $p['paid_at'] ? date('d/m/Y H:i', strtotime($p['paid_at'])) : date('d/m/Y H:i', strtotime($p['created_at'])) ?></td>
+                            <td><code style="font-size:11px"><?= esc($p['order_id']) ?></code></td>
+                            <td><span class="badge-soft"><?= strtoupper($p['metode']) ?></span></td>
+                            <td class="text-end"><?= rupiah($p['nominal']) ?></td>
+                            <td class="text-center">
+                                <?php
+                                $w = ['success' => '#4CAF7D', 'pending' => '#F2B134', 'failed' => '#E5766E', 'expired' => '#999'][$p['status']] ?? '#999';
+                                $l = ['success' => 'Sukses', 'pending' => 'Menunggu', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa'][$p['status']] ?? $p['status'];
+                                ?>
+                                <span class="badge-status" style="background:<?= $w ?>20;color:<?= $w ?>;">
+                                    <?= $l ?>
+                                </span>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php endif; ?>
     </div>
 </div>
+
 
 <div class="d-flex gap-2">
     <a href="<?= base_url($backUrl) ?>" class="btn btn-outline-secondary">

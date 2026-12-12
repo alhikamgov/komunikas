@@ -15,7 +15,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/theme.css') ?>" rel="stylesheet">
-    <link rel="manifest" href="<?= base_url('manifest.json') ?>">
+    <link rel="manifest" href="<?= base_url('manifest.json') ?>?v=<?= time() ?>">
     <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/icon-192.png') ?>">
     <style>
