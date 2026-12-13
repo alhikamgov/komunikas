@@ -24,9 +24,7 @@ class Pengaturan extends BaseController
     {
         // ---------- Field teks ----------
         $fields = [
-            'nama_organisasi', 'deskripsi', 'kontak', 'alamat',
-            'wa_bendahara', 'wa_ketua', 'nama_bendahara', 'nama_ketua',
-            'doku_client_id', 'doku_secret', 'fonnte_token',
+            'nama_organisasi', 'deskripsi', 'alamat', 'fonnte_token',
             'tema_primary', 'tema_primary_dark', 'tema_secondary',
         ];
         foreach ($fields as $f) {

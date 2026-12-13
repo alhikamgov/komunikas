@@ -6,7 +6,7 @@ class PengaturanModel extends Model
 {
     protected $table         = 'pengaturan';
     protected $primaryKey    = 'id';
-    protected $allowedFields = ['key', 'value'];
+    protected $allowedFields = ['key', 'value', 'updated_at'];
     protected $useTimestamps = false;
 
     public function getVal(string $key, $default = null)
@@ -32,5 +32,16 @@ class PengaturanModel extends Model
         } else {
             $this->insert(['key' => $key, 'value' => $value, 'updated_at' => date('Y-m-d H:i:s')]);
         }
+    }
+
+    /**
+     * Method yang sebelumnya hilang
+     */
+    public function getMidtransKeys(): array
+    {
+        return [
+            'server_key' => $this->getVal('midtrans_server_key', ''),
+            'client_key' => $this->getVal('midtrans_client_key', ''),
+        ];
     }
 }

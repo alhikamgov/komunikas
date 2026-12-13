@@ -9,7 +9,17 @@ class Tagihan extends BaseController
 {
     public function index()
     {
-        return redirect()->to('/anggota/dashboard');
+        $idAnggota = (int) session()->get('anggota_id');
+        $model     = new TagihanModel();
+
+        $semua = $model->where('id_anggota', $idAnggota)
+                       ->orderBy('jatuh_tempo', 'DESC')
+                       ->findAll();
+
+        return view('anggota/tagihan/index', [
+            'title' => 'Tagihan Saya',
+            'semua' => $semua,
+        ]);
     }
 
     public function detail(int $id)
@@ -18,7 +28,7 @@ class Tagihan extends BaseController
         $tagihan   = (new TagihanModel())->find($id);
 
         if (!$tagihan || (int) $tagihan['id_anggota'] !== $idAnggota) {
-            return redirect()->to('/anggota/tagihan')->with('error', 'Tagihan tidak ditemukan.');
+            return redirect()->to('/anggota/dashboard')->with('error', 'Tagihan tidak ditemukan.');
         }
 
         $pembayaranModel = new PembayaranModel();

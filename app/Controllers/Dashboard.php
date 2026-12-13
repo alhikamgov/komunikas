@@ -7,17 +7,20 @@ class Dashboard extends BaseController
 {
     public function bendahara()
     {
-        return view('dashboard/bendahara', [
-            'nama' => app_setting('nama_bendahara', session()->get('bendahara_nama')),
-            'stat' => (new TagihanModel())->statistik(),
-        ]);
-    }
+        $tagihanModel = new TagihanModel();
+        $idAnggota = (int) session()->get('anggota_id'); 
+        
+        // Ambil tagihan milik Bendahara (sebagai anggota)
+        $tagihanList = $tagihanModel->where('id_anggota', $idAnggota)
+                                    ->orderBy('jatuh_tempo', 'DESC')
+                                    ->paginate(5, 'tagihan');
 
-    public function ketua()
-    {
-        return view('dashboard/ketua', [
-            'nama' => app_setting('nama_ketua', session()->get('ketua_nama')),
-            'stat' => (new TagihanModel())->statistik(),
+        return view('dashboard/bendahara', [
+            // UBAH BARIS INI: Gunakan anggota_nama, fallback ke bendahara_nama jika kosong
+            'nama'        => session()->get('anggota_nama') ?? session()->get('bendahara_nama'),
+            'stat'        => $tagihanModel->statistik(),
+            'tagihanList' => $tagihanList,
+            'pager'       => $tagihanModel->pager,
         ]);
     }
 
@@ -36,14 +39,12 @@ class Dashboard extends BaseController
 
         $tagihanList = $tagihanModel->where('id_anggota', $idAnggota)
                                     ->orderBy('jatuh_tempo', 'DESC')
-                                    ->orderBy('id', 'DESC')
                                     ->paginate(10);
 
         return view('dashboard/anggota', [
             'nama'         => session()->get('anggota_nama'),
             'stat' => [
                 'total_tagihan'   => count($all),
-                'lunas'           => count(array_filter($all, fn($x) => $x['status'] === 'paid')),
                 'total_tunggakan' => $totalTunggakan,
                 'total_dibayar'   => $totalDibayar,
             ],

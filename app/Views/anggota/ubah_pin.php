@@ -19,7 +19,10 @@
                         <label class="form-label">Konfirmasi PIN Baru</label>
                         <input type="password" name="konfirmasi_pin" class="form-control" maxlength="6" required>
                     </div>
-                    <button class="btn btn-primary w-100">Simpan PIN Baru</button>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan PIN Baru</button>
+                    </div>
                 </form>
             </div>
         </div>

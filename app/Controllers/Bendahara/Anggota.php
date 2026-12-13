@@ -106,31 +106,6 @@ class Anggota extends BaseController
         return redirect()->to('/bendahara/anggota')->with('success', 'Anggota berhasil diperbarui.');
     }
 
-    public function delete(int $id)
-    {
-        $anggota = $this->anggotaModel->find($id);
-        if (!$anggota) {
-            return redirect()->to('/bendahara/anggota')->with('error', 'Anggota tidak ditemukan.');
-        }
-
-        // Mulai Transaksi Database
-        $this->anggotaModel->db->transStart();
-        
-        // Hapus riwayat pembayaran terkait
-        $this->anggotaModel->db->table('pembayaran')->where('id_anggota', $id)->delete();
-        
-        // Hapus tagihan terkait
-        $this->anggotaModel->db->table('tagihan')->where('id_anggota', $id)->delete();
-        
-        // Hapus data anggota
-        $this->anggotaModel->delete($id);
-
-        // Selesaikan Transaksi
-        $this->anggotaModel->db->transComplete();
-
-        return redirect()->to('/bendahara/anggota')->with('success', 'Anggota beserta seluruh riwayat tagihannya berhasil dihapus.');
-    }
-
     public function detail(string $idAnggota)
     {
         $anggota = $this->anggotaModel->findByKode($idAnggota);

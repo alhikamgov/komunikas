@@ -1,15 +1,9 @@
 <?php
 $isBendahara = (bool) session()->get('bendahara_id');
-$isKetua     = (bool) session()->get('ketua_id');
-$isAdmin     = $isBendahara || $isKetua;
 
-// Ambil nama dari pengaturan, fallback ke session
-$namaUser = $isBendahara ? app_setting('nama_bendahara', 'Bendahara') 
-          : ($isKetua ? app_setting('nama_ketua', 'Ketua') 
-          : session()->get('anggota_nama'));
-
-$roleLabel = $isBendahara ? 'Bendahara' : ($isKetua ? 'Ketua' : 'Anggota');
-$logoutUrl = $isAdmin ? 'logout' : 'anggota/logout';
+// PASTIKAN SEPERTI INI: Selalu ambil dari anggota_nama
+$namaUser = session()->get('anggota_nama') ?? ($isBendahara ? 'Bendahara' : 'Anggota');
+$roleLabel = $isBendahara ? 'Bendahara' : 'Anggota';
 $current   = uri_string();
 
 $appName     = app_setting('nama_organisasi', 'KomuniKas');
@@ -18,18 +12,28 @@ $themePrimary      = app_tema('primary', '#7FB77E');
 $themePrimaryDark  = app_tema('primary_dark', '#5B8A72');
 $themeSecondary    = app_tema('secondary', '#D4E7C5');
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? 'Dashboard') ?> — <?= esc($appName) ?></title>
+
+    <!-- FAVICON DINAMIS -->
+    <?php if ($logoUrl): ?>
+        <link rel="icon" type="image/png" href="<?= esc($logoUrl) ?>?v=<?= time() ?>">
+    <?php endif; ?>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/theme.css') ?>" rel="stylesheet">
+    
+    <!-- PWA -->
     <link rel="manifest" href="<?= base_url('manifest.json') ?>?v=<?= time() ?>">
-    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/icon-192.png') ?>">
+    
     <style>
         :root {
             --primary: <?= esc($themePrimary) ?>;
@@ -43,6 +47,7 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; border-radius: 30px; padding: 10px 20px;">
         <i class="bi bi-download"></i> Install Aplikasi
     </button>
+
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
         <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">
@@ -66,42 +71,63 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         <ul class="sidebar-menu">
             <?php if ($isBendahara): ?>
                 <li><a href="<?= base_url('bendahara/dashboard') ?>" class="<?= $current === 'bendahara/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li><a href="<?= base_url('bendahara/anggota') ?>" class="<?= str_starts_with($current, 'bendahara/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Kelola Anggota</a></li>
-                <li><a href="<?= base_url('bendahara/tagihan') ?>" class="<?= str_starts_with($current, 'bendahara/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Kelola Tagihan</a></li>
-                <li><a href="<?= base_url('bendahara/riwayat-bayar') ?>" class="<?= str_starts_with($current, 'bendahara/riwayat-bayar') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Riwayat Bayar</a></li>
-                <li><a href="<?= base_url('bendahara/laporan') ?>" class="<?= str_starts_with($current, 'bendahara/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Rekap Laporan</a></li>
-                <li><a href="<?= base_url('bendahara/pengaturan') ?>" class="<?= str_starts_with($current, 'bendahara/pengaturan') ? 'active' : '' ?>"><i class="bi bi-gear"></i> Pengaturan</a></li>
-            <?php elseif ($isKetua): ?>
-                <li><a href="<?= base_url('ketua/dashboard') ?>" class="<?= $current === 'ketua/dashboard' ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li><a href="<?= base_url('ketua/anggota') ?>" class="<?= str_starts_with($current, 'ketua/anggota') ? 'active' : '' ?>"><i class="bi bi-people"></i> Lihat Anggota</a></li>
-                <li><a href="<?= base_url('ketua/tagihan') ?>" class="<?= str_starts_with($current, 'ketua/tagihan') ? 'active' : '' ?>"><i class="bi bi-receipt"></i> Lihat Tagihan</a></li>
-                <li><a href="<?= base_url('ketua/riwayat-bayar') ?>" class="<?= str_starts_with($current, 'ketua/riwayat-bayar') ? 'active' : '' ?>"><i class="bi bi-clock-history"></i> Riwayat Bayar</a></li>
-                <li><a href="<?= base_url('ketua/laporan') ?>" class="<?= str_starts_with($current, 'ketua/laporan') ? 'active' : '' ?>"><i class="bi bi-bar-chart"></i> Rekap Laporan</a></li>
             <?php else: ?>
-                <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= str_starts_with($current, 'anggota/dashboard') || str_starts_with($current, 'anggota/tagihan') ? 'active' : '' ?>"><i class="bi bi-house"></i> Dashboard</a></li>
-                <li><a href="<?= base_url('anggota/ubah-pin') ?>" class="<?= str_starts_with($current, 'anggota/ubah-pin') ? 'active' : '' ?>"><i class="bi bi-shield-lock"></i> Ubah PIN</a></li>
+                <li><a href="<?= base_url('anggota/dashboard') ?>" class="<?= str_starts_with($current, 'anggota/dashboard') ? 'active' : '' ?>"><i class="bi bi-house"></i> Dashboard</a></li>
             <?php endif; ?>
-            <li class="mt-3">
-                <a href="<?= base_url($logoutUrl) ?>" style="color:#ffd3d3;">
-                    <i class="bi bi-box-arrow-right"></i> Keluar
-                </a>
-            </li>
+            
+            <!-- Menu ini muncul untuk Bendahara & Anggota karena Bendahara juga Anggota -->
+            <li><a href="<?= base_url('anggota/ubah-pin') ?>" class="<?= str_starts_with($current, 'anggota/ubah-pin') ? 'active' : '' ?>"><i class="bi bi-shield-lock"></i> Ubah PIN</a></li>
+            
+            <?php if ($isBendahara): ?>
+                <li><a href="<?= base_url('bendahara/pengaturan') ?>" class="<?= str_starts_with($current, 'bendahara/pengaturan') ? 'active' : '' ?>"><i class="bi bi-gear"></i> Pengaturan</a></li>
+            <?php endif; ?>
         </ul>
     </aside>
 
     <div class="sidebar-overlay" onclick="closeSidebar()"></div>
 
     <div class="main-content">
-        <header class="topbar">
+                <header class="topbar">
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
-                    <i class="bi bi-list"></i>
-                </button>
-                <div class="topbar-title">
+                <!-- ========================================== -->
+                <!-- TOMBOL BURGER (Hanya Muncul di Dashboard) -->
+                <!-- ========================================== -->
+                <?php if (
+                    ($isBendahara && $current === 'bendahara/dashboard') ||
+                    (!$isBendahara && $current === 'anggota/dashboard')
+                ): ?>
+                    <button type="button" class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                <?php endif; ?>
+                <!-- ========================================== -->
+
+                <!-- ========================================== -->
+                <!-- TOMBOL KEMBALI (Muncul di Sub-halaman) -->
+                <!-- ========================================== -->
+                <?php if ($isBendahara && $current !== 'bendahara/dashboard'): ?>
+                    <button type="button" onclick="history.back()" class="btn btn-sm btn-secondary px-2 py-1" title="Kembali">
+                        <i class="bi bi-arrow-left"></i> Kembali
+                    </button>
+                <?php elseif (!$isBendahara && str_starts_with($current, 'anggota/') && $current !== 'anggota/dashboard'): ?>
+                    <button type="button" onclick="history.back()" class="btn btn-sm btn-secondary px-2 py-1" title="Kembali">
+                        <i class="bi bi-arrow-left"></i> Kembali
+                    </button>
+                <?php endif; ?>
+                <!-- ========================================== -->
+
+                <div class="topbar-title ms-1">
                     <h6 class="mb-0"><?= esc($title ?? 'Dashboard') ?></h6>
                 </div>
             </div>
-            <span class="badge-soft"><?= esc($roleLabel) ?></span>
+            
+            <!-- Bagian Kanan Topbar: Role & Tombol Logout -->
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge-soft d-none d-sm-inline"><?= esc($roleLabel) ?></span>
+                <a href="<?= base_url('logout') ?>" class="btn btn-sm btn-outline-danger" title="Keluar">
+                    <i class="bi bi-box-arrow-right"></i> <span class="d-none d-md-inline">Keluar</span>
+                </a>
+            </div>
         </header>
 
         <main class="content-area">
@@ -146,50 +172,33 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
             navigator.serviceWorker.register('<?= base_url('sw.js') ?>')
-                .then(function(registration) {
-                    console.log('ServiceWorker registered:', registration);
-                })
-                .catch(function(error) {
-                    console.log('ServiceWorker registration failed:', error);
-                });
+                .then(function(registration) { console.log('ServiceWorker registered'); })
+                .catch(function(error) { console.log('ServiceWorker failed:', error); });
         });
     }
     
-    // Logika PWA Install Prompt
     let deferredPrompt;
     const installBtn = document.getElementById('pwa-install-btn');
 
-    // 1. Tangkap event 'beforeinstallprompt'
     window.addEventListener('beforeinstallprompt', (e) => {
-        // Mencegah browser menampilkan prompt default (bawaan)
         e.preventDefault();
-        // Simpan event agar bisa dipicu nanti
         deferredPrompt = e;
-        // Tampilkan tombol install kustom kita
         if(installBtn) installBtn.classList.remove('d-none');
     });
 
-    // 2. Aksi ketika tombol install diklik
     if(installBtn) {
         installBtn.addEventListener('click', async () => {
             if (deferredPrompt) {
-                // Tampilkan prompt install bawaan browser
                 deferredPrompt.prompt();
-                // Tunggu respon user (menerima/menolak)
                 const { outcome } = await deferredPrompt.userChoice;
-                console.log(`User response to install prompt: ${outcome}`);
-                
-                // Sembunyikan tombol karena prompt sudah dipicu
                 deferredPrompt = null;
                 installBtn.classList.add('d-none');
             }
         });
     }
 
-    // 3. Sembunyikan tombol jika aplikasi sudah terinstall
     window.addEventListener('appinstalled', () => {
         if(installBtn) installBtn.classList.add('d-none');
-        console.log('PWA was installed');
     });
 </script>
 </body>

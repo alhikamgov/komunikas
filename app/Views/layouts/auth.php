@@ -12,11 +12,16 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <title><?= esc($title ?? 'Login') ?> — <?= esc($appName) ?></title>
+    
+    <!-- FAVICON DINAMIS -->
+    <?php if ($logoUrl): ?>
+        <link rel="icon" type="image/png" href="<?= esc($logoUrl) ?>?v=<?= time() ?>">
+    <?php endif; ?>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/theme.css') ?>" rel="stylesheet">
     <link rel="manifest" href="<?= base_url('manifest.json') ?>?v=<?= time() ?>">
-    <meta name="theme-color" content="<?= esc($themePrimaryDark) ?>">
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/icon-192.png') ?>">
     <style>
         :root {
@@ -29,16 +34,6 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
 <body>
 <div class="auth-wrapper">
     <div class="auth-card">
-        <div class="text-center mb-3">
-            <a href="<?= base_url('/') ?>" class="text-decoration-none auth-brand-link">
-                <?php if ($logoUrl): ?>
-                    <img src="<?= esc($logoUrl) ?>?v=<?= time() ?>" alt="Logo" class="auth-brand-logo">
-                <?php else: ?>
-                    <i class="bi bi-wallet2"></i>
-                <?php endif; ?>
-                <span><?= esc($appName) ?></span>
-            </a>
-        </div>
         <?= $this->renderSection('content') ?>
     </div>
 </div>
@@ -48,10 +43,10 @@ $themeSecondary    = app_tema('secondary', '#D4E7C5');
         window.addEventListener('load', function() {
             navigator.serviceWorker.register('<?= base_url('sw.js') ?>')
                 .then(function(registration) {
-                    console.log('ServiceWorker registered:', registration);
+                    console.log('ServiceWorker registered');
                 })
                 .catch(function(error) {
-                    console.log('ServiceWorker registration failed:', error);
+                    console.log('ServiceWorker failed:', error);
                 });
         });
     }

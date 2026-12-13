@@ -3,16 +3,14 @@
 <?= $this->section('content') ?>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <?php if (!$readonly): ?>
-            <div class="d-flex gap-2">
-                <a href="<?= base_url('bendahara/tagihan/massal') ?>" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-people"></i> Massal
-                </a>
-                <a href="<?= base_url('bendahara/tagihan/create') ?>" class="btn btn-sm btn-primary">
-                    <i class="bi bi-plus-lg"></i> Buat Tagihan
-                </a>
-            </div>
-        <?php endif; ?>
+        <div class="d-flex gap-2">
+            <a href="<?= base_url('bendahara/tagihan/massal') ?>" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-people"></i> Massal
+            </a>
+            <a href="<?= base_url('bendahara/tagihan/create') ?>" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg"></i> Buat Tagihan
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
@@ -34,7 +32,7 @@
                 <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Cari</button>
             </div>
             <div class="col-md-2">
-                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/tagihan') ?>"
+                <a href="<?= base_url('bendahara/tagihan') ?>"
                    class="btn btn-outline-secondary w-100">Reset</a>
             </div>
         </form>
@@ -72,24 +70,22 @@
                             </td>
                             <td class="text-center"><?= status_badge($t['status']) ?></td>
                             <td class="text-end">
-                                <a href="<?= base_url(($readonly ? 'ketua' : 'bendahara') . '/tagihan/detail/' . $t['id']) ?>"
+                                <a href="<?= base_url('bendahara/tagihan/detail/' . $t['id']) ?>"
                                    class="btn btn-sm btn-outline-secondary" title="Detail">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <?php if (!$readonly): ?>
-                                    <a href="<?= base_url('bendahara/tagihan/edit/' . $t['id']) ?>"
-                                       class="btn btn-sm btn-outline-secondary" title="Edit">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form action="<?= base_url('bendahara/tagihan/delete/' . $t['id']) ?>"
-                                          method="post" class="d-inline"
-                                          onsubmit="return confirm('Hapus tagihan ini?')">
-                                        <?= csrf_field() ?>
-                                        <button class="btn btn-sm btn-outline-secondary" title="Hapus" style="color:#E5766E;">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
+                                <a href="<?= base_url('bendahara/tagihan/edit/' . $t['id']) ?>"
+                                   class="btn btn-sm btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="<?= base_url('bendahara/tagihan/delete/' . $t['id']) ?>"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Hapus tagihan ini?')">
+                                    <?= csrf_field() ?>
+                                    <button class="btn btn-sm btn-outline-secondary" title="Hapus" style="color:#E5766E;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; endif; ?>

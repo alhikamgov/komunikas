@@ -6,6 +6,6 @@ class UserModel extends Model
 {
     protected $table         = 'users';
     protected $primaryKey    = 'id';
-    protected $allowedFields = ['nama','email','password','role','aktif'];
+    protected $allowedFields = ['anggota_id', 'role'];
     protected $useTimestamps = true;
 }

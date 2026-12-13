@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\AnggotaModel;
 use App\Models\LoginAttemptModel;
 use App\Models\UserModel;
 
@@ -10,54 +11,52 @@ class Auth extends BaseController
     public function login()
     {
         if (session()->get('bendahara_id')) return redirect()->to('/bendahara/dashboard');
-        if (session()->get('ketua_id'))     return redirect()->to('/ketua/dashboard');
-
-        return view('auth/login', ['title' => 'Login Pengurus']);
+        if (session()->get('anggota_id')) return redirect()->to('/anggota/dashboard');
+        return view('auth/login', ['title' => 'Login']);
     }
 
-    public function attempt()
+        public function attempt()
     {
-        $ip    = $this->request->getIPAddress();
-        $email = trim((string) $this->request->getPost('email'));
-        $pass  = (string) $this->request->getPost('password');
+        $ip = $this->request->getIPAddress();
+        $idAnggota = trim((string) $this->request->getPost('id_anggota'));
+        $pin = (string) $this->request->getPost('pin');
 
         $attemptModel = new LoginAttemptModel();
-        // Gunakan bucket 'bendahara' untuk rate-limit semua admin (bendahara+ketua)
-        if ($attemptModel->countFailed($ip, 'bendahara') >= 5) {
-            return redirect()->back()
-                ->with('error', 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
+        if ($attemptModel->countFailed($ip, 'anggota') >= 5) {
+            return redirect()->back()->with('error', 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.')->withInput();
         }
 
-        $userModel = new UserModel();
-        $user = $userModel->where('email', $email)
-                          ->whereIn('role', ['bendahara', 'ketua'])
-                          ->where('aktif', 1)
-                          ->first();
+        $anggotaModel = new AnggotaModel();
+        $anggota = $anggotaModel->where('id_anggota', $idAnggota)->where('status', 'aktif')->first();
 
-        if (!$user || !password_verify($pass, $user['password'])) {
-            $attemptModel->log($ip, $email, 'bendahara', false);
-            return redirect()->back()
-                ->with('error', 'Email atau password salah.')->withInput();
+        if ($anggota && !empty($anggota['pin']) && password_verify($pin, $anggota['pin'])) {
+            $attemptModel->log($ip, $idAnggota, 'anggota', true);
+            
+            // Cek apakah Anggota ini adalah seorang Bendahara
+            $userModel = new UserModel();
+            $user = $userModel->where('anggota_id', $anggota['id'])->where('role', 'bendahara')->first();
+
+            if ($user) {
+                session()->set([
+                    'bendahara_id'    => $user['id'],
+                    'bendahara_nama'  => $anggota['nama'], // Ambil dari tabel anggota
+                    'anggota_id'      => $anggota['id'],
+                    'anggota_nama'    => $anggota['nama'],
+                    'anggota_kode'    => $anggota['id_anggota'],
+                ]);
+                return redirect()->to('/bendahara/dashboard');
+            } else {
+                session()->set([
+                    'anggota_id'    => $anggota['id'],
+                    'anggota_kode'  => $anggota['id_anggota'],
+                    'anggota_nama'  => $anggota['nama'],
+                ]);
+                return redirect()->to('/anggota/dashboard');
+            }
         }
 
-        $attemptModel->log($ip, $email, $user['role'], true);
-
-        if ($user['role'] === 'bendahara') {
-            session()->set([
-                'bendahara_id'    => $user['id'],
-                'bendahara_nama'  => $user['nama'],
-                'bendahara_email' => $user['email'],
-            ]);
-            return redirect()->to('/bendahara/dashboard');
-        }
-
-        // role === 'ketua'
-        session()->set([
-            'ketua_id'    => $user['id'],
-            'ketua_nama'  => $user['nama'],
-            'ketua_email' => $user['email'],
-        ]);
-        return redirect()->to('/ketua/dashboard');
+        $attemptModel->log($ip, $idAnggota, 'anggota', false);
+        return redirect()->back()->with('error', 'ID Anggota atau PIN tidak valid.')->withInput();
     }
 
     public function logout()

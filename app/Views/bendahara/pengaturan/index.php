@@ -13,27 +13,10 @@
                     <input type="text" name="nama_organisasi" class="form-control" required maxlength="100"
                            value="<?= esc($setting['nama_organisasi'] ?? 'KomuniKas') ?>">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">Nama Ketua</label>
-                    <input type="text" name="nama_ketua" class="form-control" maxlength="100"
-                           value="<?= esc($setting['nama_ketua'] ?? 'Ketua Organisasi') ?>">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Nama Bendahara</label>
-                    <input type="text" name="nama_bendahara" class="form-control" maxlength="100"
-                           value="<?= esc($setting['nama_bendahara'] ?? 'Bendahara Utama') ?>">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">WA Bendahara</label>
-                    <input type="text" name="wa_bendahara" class="form-control" maxlength="20"
-                           value="<?= esc($setting['wa_bendahara'] ?? '') ?>">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">WA Ketua</label>
-                    <input type="text" name="wa_ketua" class="form-control" maxlength="20"
-                           value="<?= esc($setting['wa_ketua'] ?? '') ?>">
-                </div>
-                <div class="col-md-6">
+                
+                <!-- HAPUS INPUT NAMA BENDAHARA DAN NAMA KETUA DARI SINI -->
+
+                <div class="col-md-12">
                     <label class="form-label">Alamat</label>
                     <input type="text" name="alamat" class="form-control" maxlength="200"
                            value="<?= esc($setting['alamat'] ?? '') ?>">
@@ -91,12 +74,12 @@
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label">DOKU Client ID</label>
-                    <input type="text" name="doku_client_id" class="form-control" value="<?= esc($setting['doku_client_id'] ?? '') ?>">
+                    <label class="form-label">Midtrans (Client Key)</label>
+                    <input type="text" name="midtrans_client_key" class="form-control" value="<?= esc($setting['midtrans_client_key'] ?? '') ?>">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">DOKU Secret Key</label>
-                    <input type="password" name="doku_secret" class="form-control" value="<?= esc($setting['doku_secret'] ?? '') ?>">
+                    <label class="form-label">Midtrans (Server Key)</label>
+                    <input type="password" name="midtrans_server_key" class="form-control" value="<?= esc($setting['midtrans_server_key'] ?? '') ?>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fonnte Token</label>

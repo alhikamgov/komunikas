@@ -36,7 +36,6 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         
         'authBendahara' => \App\Filters\AuthBendahara::class,
-        'authKetua'     => \App\Filters\AuthKetua::class,
         'authAnggota'   => \App\Filters\AuthAnggota::class,
     ];
 

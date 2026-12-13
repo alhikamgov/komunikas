@@ -19,12 +19,10 @@
     <div class="tab-pane fade show active" id="tab-bulanan">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <?php if (!$readonly): ?>
                     <div class="d-flex gap-2">
                         <a href="<?= base_url('bendahara/laporan/bulanan/pdf?tahun=' . $tahun) ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i> Download PDF</a>
                         <a href="<?= base_url('bendahara/laporan/bulanan/excel?tahun=' . $tahun) ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-excel"></i> Download Excel</a>
                     </div>
-                <?php endif; ?>
             </div>
             <div class="card-body">
                 <form method="get" class="row g-2 mb-3">
@@ -69,13 +67,11 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <span>Rekap Per Anggota</span>
-                <?php if (!$readonly): ?>
                     <div class="d-flex gap-2">
                         <!-- Link Export tetap dipertahankan, tapi tanpa parameter tanggal -->
                         <a href="<?= base_url('bendahara/laporan/anggota/pdf') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
                         <a href="<?= base_url('bendahara/laporan/anggota/excel') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-excel"></i> Excel</a>
                     </div>
-                <?php endif; ?>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
