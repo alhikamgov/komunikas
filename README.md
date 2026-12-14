@@ -1,4 +1,5 @@
-<img width="250" height="550" alt="Halaman Bendahara" src="https://github.com/user-attachments/assets/74736007-a049-483f-b136-484328087156" /> <img width="250" height="550" alt="Halaman Anggota" src="https://github.com/user-attachments/assets/900cfee5-d1c3-4e7b-97d1-b5407eccef03" />
+<img width="250" height="550" alt="image" src="https://github.com/user-attachments/assets/25ef0458-e83f-400c-8204-308fbd7800c1" /> <img width="250" height="550" alt="image" src="https://github.com/user-attachments/assets/e81847d1-460d-494a-a6ba-4693e6cae260" />
+
 
 # 🌿 KomuniKas — Sistem Kas Organisasi Modern
 
